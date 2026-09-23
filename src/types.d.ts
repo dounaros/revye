@@ -65,3 +65,17 @@ export declare class CorpusError extends Error {
   readonly fileName: string;
   constructor(code: string, fileName: string, message: string);
 }
+
+export declare function parseCorpusDocument(content: string, fileName?: string): CorpusDocument;
+export declare function validateDocument(doc: CorpusDocument, limits?: CorpusLimits): ValidationIssue[];
+export declare function inventoryCorpus(dir: string, options?: { limits?: Partial<CorpusLimits> }): Promise<InventorySummary & {
+  titles: Set<string>;
+  headlines: Set<string>;
+  urls: Set<string>;
+  files: CorpusDocument[];
+  updates: Record<string, number>;
+  issues: ValidationIssue[];
+}>;
+export declare function summarizeReport(report: unknown): InventorySummary;
+export declare function renderRepositoryMap(summary: InventorySummary, ownership?: OwnershipRow[]): string;
+export declare function runCli(argv?: string[]): Promise<number>;
