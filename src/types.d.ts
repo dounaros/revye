@@ -1,0 +1,20 @@
+/** Parsed source record: a brief headline followed by a `| 来源：` line. */
+export interface SourceRecord {
+  headline: string;
+  url: string;
+  /** 1-based line number of the source line within the document. */
+  line: number;
+}
+
+/** Structured view of one archived corpus document. */
+export interface CorpusDocument {
+  fileName: string;
+  title: string;
+  updateTime: string;
+  column: string;
+  topic: string;
+  articleLines: string[];
+  records: SourceRecord[];
+  crlf: boolean;
+  lineCount: number;
+}
