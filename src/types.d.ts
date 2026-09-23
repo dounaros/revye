@@ -31,3 +31,19 @@ export interface CorpusLimits {
   maxFiles: number;
   maxRecords: number;
 }
+
+export interface InventorySummary {
+  directory: string;
+  fileCount: number;
+  corpusFileCount: number;
+  nonCorpusFiles: string[];
+  totalBytes: number;
+  recordCount: number;
+  crlfCount: number;
+  distinctTitles: number;
+  distinctHeadlines: number;
+  distinctUrls: number;
+  updates: Record<string, number>;
+  issueCount: number;
+  issues: ValidationIssue[];
+}
