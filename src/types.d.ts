@@ -18,3 +18,16 @@ export interface CorpusDocument {
   crlf: boolean;
   lineCount: number;
 }
+
+export interface ValidationIssue {
+  code: string;
+  file: string;
+  line: number | null;
+  message: string;
+}
+
+export interface CorpusLimits {
+  maxFileBytes: number;
+  maxFiles: number;
+  maxRecords: number;
+}
