@@ -86,3 +86,45 @@ export function parseCorpusDocument(content, fileName = '<unnamed>') {
   };
 }
 
+function readLabeledLine(lines, index, label) {
+  const line = lines[index]?.trim() ?? '';
+  return line.startsWith(label) ? line.slice(label.length).trim() : '';
+}
+
+function firstRecordLine(lines, recordsStart) {
+  const index = lines.findIndex((line, i) => i >= recordsStart && line.startsWith(SOURCE_PREFIX));
+  return index === -1 ? lines.length : index - 1;
+}
+
+export class CorpusError extends Error {
+  constructor(code, fileName, message) {
+    super(`${fileName}: ${message}`);
+    this.name = 'CorpusError';
+    this.code = code;
+    this.fileName = fileName;
+  }
+}
+
+/** Validate a parsed document against the structural rules of the corpus. */
+export function validateDocument(doc, limits = DEFAULT_CORPUS_LIMITS) {
+  const issues = [];
+  const add = (code, message, line) => issues.push({ code, file: doc.fileName, line, message });
+
+  if (!doc.title) add('MISSING_TITLE', 'missing title', 1);
+  if (!doc.updateTime) add('MISSING_UPDATE_TIME', 'missing 更新时间', 3);
+  if (!doc.column || !doc.topic) add('MISSING_SECTION', 'missing 栏目/主题 line', 5);
+  if (doc.records.length === 0) add('NO_RECORDS', 'document has no source records', null);
+  if (doc.records.length > limits.maxRecords) {
+    add('TOO_MANY_RECORDS', `expected at most ${limits.maxRecords} records`, null);
+  }
+
+  for (const record of doc.records) {
+    if (!record.headline) add('EMPTY_HEADLINE', 'empty headline', record.line - 1);
+    if (!GITHUB_URL_PATTERN.test(record.url)) {
+      add('INVALID_SOURCE_URL', `unexpected source URL: ${record.url}`, record.line);
+    }
+  }
+  return issues;
+}
+
+/** Inventory and validate a directory of corpus documents. */
