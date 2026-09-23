@@ -47,3 +47,21 @@ export interface InventorySummary {
   issueCount: number;
   issues: ValidationIssue[];
 }
+
+export interface OwnershipRow {
+  path: string;
+  role: string;
+  status: 'active' | 'frozen';
+}
+
+export declare const CORPUS_FILE_PATTERN: RegExp;
+export declare const SOURCE_PREFIX: string;
+export declare const GITHUB_URL_PATTERN: RegExp;
+export declare const DEFAULT_CORPUS_LIMITS: Readonly<CorpusLimits>;
+export declare const OWNERSHIP_TABLE: OwnershipRow[];
+
+export declare class CorpusError extends Error {
+  readonly code: string;
+  readonly fileName: string;
+  constructor(code: string, fileName: string, message: string);
+}
