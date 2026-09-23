@@ -1,0 +1,36 @@
+{
+  "name": "revye",
+  "version": "0.1.0",
+  "description": "Corpus inventory, validation and normalization tooling for the Revye article archive",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "exports": {
+    ".": "./src/index.mjs",
+    "./cli": "./src/cli.mjs"
+  },
+  "bin": {
+    "revye": "./src/cli.mjs"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "inventory": "node src/cli.mjs inventory",
+    "validate": "node src/cli.mjs validate",
+    "map": "node src/cli.mjs map --out docs/REPOSITORY_MAP.md"
+  },
+  "files": [
+    "src",
+    "docs",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "keywords": [
+    "corpus",
+    "inventory",
+    "validation",
+    "markdown"
+  ],
+  "license": "MIT"
+}
