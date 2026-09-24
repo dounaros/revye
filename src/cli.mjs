@@ -71,3 +71,65 @@ export function renderRepositoryMap(summary, ownership = OWNERSHIP_TABLE) {
   ];
   return lines.join('\n');
 }
+
+export async function runCli(argv = process.argv.slice(2)) {
+  const command = argv[0];
+  if (!command || command === '--help' || command === '-h') {
+    process.stdout.write(USAGE);
+    return command ? 0 : 1;
+  }
+
+  let dir = '.';
+  let out = 'docs/REPOSITORY_MAP.md';
+  for (let i = 1; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg === '--dir' || arg === '--out') {
+      const value = argv[i + 1];
+      if (!value || value.startsWith('--')) {
+        process.stderr.write(`Error: ${arg} requires a value\n${USAGE}`);
+        return 2;
+      }
+      if (arg === '--dir') dir = value;
+      else out = value;
+      i += 1;
+    } else {
+      process.stderr.write(`Error: unknown argument "${arg}"\n${USAGE}`);
+      return 2;
+    }
+  }
+
+  if (!['inventory', 'validate', 'map'].includes(command)) {
+    process.stderr.write(`Error: unknown command "${command}"\n${USAGE}`);
+    return 2;
+  }
+
+  try {
+    const report = await inventoryCorpus(dir);
+    const summary = summarizeReport(report);
+    if (command === 'inventory') {
+      process.stdout.write(`${JSON.stringify(summary, null, 2)}\n`);
+      return 0;
+    }
+    if (command === 'validate') {
+      if (report.issues.length > 0) {
+        process.stderr.write(`Validation failed with ${report.issues.length} issue(s):\n`);
+        for (const issue of report.issues.slice(0, 50)) {
+          process.stderr.write(`  [${issue.code}] ${issue.file}: ${issue.message}\n`);
+        }
+        return 1;
+      }
+      process.stdout.write(`Validation OK: ${report.corpusFileCount} corpus files, ${report.recordCount} records\n`);
+      return 0;
+    }
+
+    const target = path.resolve(out);
+    await fs.mkdir(path.dirname(target), { recursive: true });
+    await fs.writeFile(target, renderRepositoryMap(summary), 'utf8');
+    process.stdout.write(`Repository map written to ${target}\n`);
+    return 0;
+  } catch (error) {
+    const code = error instanceof CorpusError ? error.code : error.code || 'ERROR';
+    process.stderr.write(`Error [${code}]: ${error.message}\n`);
+    return 1;
+  }
+}
