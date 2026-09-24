@@ -99,3 +99,24 @@ test('runCli validate succeeds on clean corpus and fails on broken corpus', asyn
     assert.match(bad.stderr.join(''), /MISSING_SECTIONS/);
   });
 });
+
+test('runCli map writes repository map to requested output', async () => {
+  await withTempDir(async (dir) => {
+    await fs.writeFile(path.join(dir, 'aflou-43451.md'), makeDocument(), 'utf8');
+    const out = path.join(dir, 'docs', 'REPOSITORY_MAP.md');
+    const { io } = captureIo();
+    assert.equal(await runCli(['map', '--dir', dir, '--out', out], io), 0);
+    const written = await fs.readFile(out, 'utf8');
+    assert.match(written, /# 仓库地图与文件归属说明/);
+    assert.match(written, /\| 语料总字节数 \|/);
+  });
+});
+
+test('runCli rejects unknown commands and missing option values', async () => {
+  const a = captureIo();
+  assert.equal(await runCli(['unknown'], a.io), 2);
+  assert.match(a.stderr.join(''), /unknown command/);
+  const b = captureIo();
+  assert.equal(await runCli(['inventory', '--dir'], b.io), 2);
+  assert.match(b.stderr.join(''), /requires a value/);
+});
