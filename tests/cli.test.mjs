@@ -26,3 +26,25 @@ function makeDocument() {
     '',
   ].join('\r\n');
 }
+
+async function withTempDir(fn) {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'revye-cli-'));
+  try {
+    return await fn(dir);
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+}
+
+function captureIo() {
+  const stdout = [];
+  const stderr = [];
+  return {
+    stdout,
+    stderr,
+    io: {
+      stdout: { write: (s) => { stdout.push(s); return true; } },
+      stderr: { write: (s) => { stderr.push(s); return true; } },
+    },
+  };
+}
