@@ -48,3 +48,27 @@ function captureIo() {
     },
   };
 }
+
+test('renderRepositoryMap includes baseline metrics and ownership rows', () => {
+  const summary = {
+    fileCount: 3,
+    corpusFileCount: 2,
+    nonCorpusFiles: ['README.md'],
+    totalBytes: 1234,
+    recordCount: 42,
+    crlfCount: 2,
+    distinctTitles: 1,
+    distinctHeadlines: 42,
+    distinctUrls: 42,
+    updates: { '09-24 2026-09-24 00:22(UTC+8)': 2 },
+    issueCount: 0,
+  };
+  const map = renderRepositoryMap(summary);
+  assert.match(map, /^# 仓库地图与文件归属说明/);
+  assert.match(map, /\| 根目录 Markdown 文件数 \| 3 \|/);
+  assert.match(map, /\| 来源记录总数（\| 来源： 行） \| 42 \|/);
+  for (const row of OWNERSHIP_TABLE) {
+    assert.ok(map.includes(`\`${row.path}\``), `missing ownership row ${row.path}`);
+  }
+  assert.match(map, /09-24 2026-09-24 00:22\(UTC\+8\)/);
+});
