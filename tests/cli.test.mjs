@@ -72,3 +72,30 @@ test('renderRepositoryMap includes baseline metrics and ownership rows', () => {
   }
   assert.match(map, /09-24 2026-09-24 00:22\(UTC\+8\)/);
 });
+
+test('runCli inventory returns JSON summary', async () => {
+  await withTempDir(async (dir) => {
+    await fs.writeFile(path.join(dir, 'aflou-43451.md'), makeDocument(), 'utf8');
+    const { stdout, stderr, io } = captureIo();
+    const code = await runCli(['inventory', '--dir', dir], io);
+    assert.equal(code, 0);
+    assert.equal(stderr.join(''), '');
+    const parsed = JSON.parse(stdout.join(''));
+    assert.equal(parsed.corpusFileCount, 1);
+    assert.equal(parsed.recordCount, 1);
+  });
+});
+
+test('runCli validate succeeds on clean corpus and fails on broken corpus', async () => {
+  await withTempDir(async (dir) => {
+    await fs.writeFile(path.join(dir, 'aflou-43451.md'), makeDocument(), 'utf8');
+    const ok = captureIo();
+    assert.equal(await runCli(['validate', '--dir', dir], ok.io), 0);
+    assert.match(ok.stdout.join(''), /Validation OK/);
+
+    await fs.writeFile(path.join(dir, 'aggyz-62441.md'), 'broken', 'utf8');
+    const bad = captureIo();
+    assert.equal(await runCli(['validate', '--dir', dir], bad.io), 1);
+    assert.match(bad.stderr.join(''), /MISSING_SECTIONS/);
+  });
+});
