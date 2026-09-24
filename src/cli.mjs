@@ -133,3 +133,8 @@ export async function runCli(argv = process.argv.slice(2)) {
     return 1;
   }
 }
+
+const invokedDirectly = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
+if (invokedDirectly) {
+  process.exitCode = await runCli();
+}
