@@ -34,3 +34,33 @@ function makeDocument({ records = 2, crlf = true, updateTime = '09-24 2026-09-24
   }
   return lines.join(crlf ? '\r\n' : '\n') + (crlf ? '\r\n' : '\n');
 }
+
+async function withTempDir(fn) {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'revye-test-'));
+  try {
+    return await fn(dir);
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+}
+
+test('CORPUS_FILE_PATTERN matches baseline names only', () => {
+  assert.equal(CORPUS_FILE_PATTERN.test('aflou-43451.md'), true);
+  assert.equal(CORPUS_FILE_PATTERN.test('README.md'), false);
+  assert.equal(CORPUS_FILE_PATTERN.test('abc-12345.md'), false);
+  assert.equal(CORPUS_FILE_PATTERN.test('abcde-1234.md'), false);
+  assert.equal(CORPUS_FILE_PATTERN.test('ABCDE-12345.md'), false);
+});
+
+test('parseCorpusDocument extracts metadata and records', () => {
+  const doc = parseCorpusDocument(makeDocument({ records: 3 }), 'aflou-43451.md');
+  assert.equal(doc.title, '示例标题');
+  assert.equal(doc.updateTime, '09-24 2026-09-24 00:22(UTC+8)');
+  assert.equal(doc.column, 'AI Builders Digest');
+  assert.equal(doc.topic, '示例标题');
+  assert.equal(doc.crlf, true);
+  assert.equal(doc.records.length, 3);
+  assert.equal(doc.records[0].headline, '简报标题 1');
+  assert.equal(doc.records[0].url, 'https://github.com/org/repo/blob/main/doc-0.md');
+  assert.deepEqual(validateDocument(doc), []);
+});
