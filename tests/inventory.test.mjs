@@ -64,3 +64,24 @@ test('parseCorpusDocument extracts metadata and records', () => {
   assert.equal(doc.records[0].url, 'https://github.com/org/repo/blob/main/doc-0.md');
   assert.deepEqual(validateDocument(doc), []);
 });
+
+test('parseCorpusDocument rejects empty and non-string input', () => {
+  assert.throws(() => parseCorpusDocument('', 'empty.md'), (e) => e instanceof CorpusError && e.code === 'EMPTY_DOCUMENT');
+  assert.throws(() => parseCorpusDocument(null), TypeError);
+});
+
+test('parseCorpusDocument rejects missing sections', () => {
+  const broken = '标题\r\n\r\n正文\r\n内容\r\n';
+  assert.throws(() => parseCorpusDocument(broken, 'broken.md'), (e) => e instanceof CorpusError && e.code === 'MISSING_SECTIONS');
+});
+
+test('parseCorpusDocument detects orphan source lines', () => {
+  const lines = makeDocument({ records: 1 }).split(/\r?\n/);
+  lines.splice(lines.length - 3, 1);
+  assert.throws(() => parseCorpusDocument(lines.join('\r\n'), 'orphan.md'), (e) => e instanceof CorpusError && e.code === 'ORPHAN_SOURCE');
+});
+
+test('parseCorpusDocument detects trailing headline without source', () => {
+  const broken = makeDocument({ records: 0 }).replace('(完)', '(完)\r\n\r\n孤立标题');
+  assert.throws(() => parseCorpusDocument(broken, 'trailing.md'), (e) => e instanceof CorpusError && e.code === 'TRAILING_HEADLINE');
+});
