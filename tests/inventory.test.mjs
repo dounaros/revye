@@ -85,3 +85,46 @@ test('parseCorpusDocument detects trailing headline without source', () => {
   const broken = makeDocument({ records: 0 }).replace('(完)', '(完)\r\n\r\n孤立标题');
   assert.throws(() => parseCorpusDocument(broken, 'trailing.md'), (e) => e instanceof CorpusError && e.code === 'TRAILING_HEADLINE');
 });
+
+test('parseCorpusDocument detects malformed record pairs', () => {
+  const broken = makeDocument({ records: 1 }).replace(
+    '| 来源：https://github.com/org/repo/blob/main/doc-0.md',
+    '无来源标记',
+  );
+  assert.throws(() => parseCorpusDocument(broken, 'malformed.md'), (e) => e instanceof CorpusError && e.code === 'MALFORMED_RECORD');
+});
+
+test('validateDocument reports invalid source URLs and missing metadata', () => {
+  const doc = parseCorpusDocument(makeDocument({ records: 1, title: '', updateTime: '' }), 'bad.md');
+  doc.records[0].url = 'https://example.com/not-github';
+  const issues = validateDocument(doc);
+  assert.deepEqual(issues.map((i) => i.code), ['MISSING_TITLE', 'MISSING_UPDATE_TIME', 'INVALID_SOURCE_URL']);
+});
+
+test('validateDocument enforces record limits', () => {
+  const doc = parseCorpusDocument(makeDocument({ records: 2 }), 'limits.md');
+  const issues = validateDocument(doc, { ...DEFAULT_CORPUS_LIMITS, maxRecords: 1 });
+  assert.equal(issues.some((i) => i.code === 'TOO_MANY_RECORDS'), true);
+});
+
+test('inventoryCorpus summarizes valid directory', async () => {
+  await withTempDir(async (dir) => {
+    await fs.writeFile(path.join(dir, 'aflou-43451.md'), makeDocument({ records: 2 }), 'utf8');
+    await fs.writeFile(path.join(dir, 'aggyz-62441.md'), makeDocument({ records: 1, updateTime: '09-24 2026-09-24 00:23(UTC+8)' }), 'utf8');
+    await fs.writeFile(path.join(dir, 'README.md'), '# readme\n', 'utf8');
+    const report = await inventoryCorpus(dir);
+    const summary = summarizeReport(report);
+    assert.equal(summary.fileCount, 3);
+    assert.equal(summary.corpusFileCount, 2);
+    assert.deepEqual(summary.nonCorpusFiles, ['README.md']);
+    assert.equal(summary.recordCount, 3);
+    assert.equal(summary.crlfCount, 2);
+    assert.equal(summary.issueCount, 0);
+    assert.equal(summary.distinctHeadlines, 3);
+    assert.equal(summary.distinctUrls, 3);
+    assert.deepEqual(summary.updates, {
+      '09-24 2026-09-24 00:22(UTC+8)': 1,
+      '09-24 2026-09-24 00:23(UTC+8)': 1,
+    });
+  });
+});
