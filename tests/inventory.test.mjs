@@ -128,3 +128,25 @@ test('inventoryCorpus summarizes valid directory', async () => {
     });
   });
 });
+
+test('inventoryCorpus collects parse errors without aborting', async () => {
+  await withTempDir(async (dir) => {
+    await fs.writeFile(path.join(dir, 'aflou-43451.md'), makeDocument({ records: 1 }), 'utf8');
+    await fs.writeFile(path.join(dir, 'aggyz-62441.md'), 'broken', 'utf8');
+    const summary = summarizeReport(await inventoryCorpus(dir));
+    assert.equal(summary.corpusFileCount, 1);
+    assert.equal(summary.issueCount, 1);
+    assert.equal(summary.issues[0].code, 'MISSING_SECTIONS');
+  });
+});
+
+test('inventoryCorpus enforces maxFiles and directory validation', async () => {
+  await assert.rejects(() => inventoryCorpus(''), TypeError);
+  await withTempDir(async (dir) => {
+    await fs.writeFile(path.join(dir, 'aflou-43451.md'), makeDocument({ records: 0 }), 'utf8');
+    await assert.rejects(
+      () => inventoryCorpus(dir, { limits: { maxFiles: 0 } }),
+      (e) => e instanceof CorpusError && e.code === 'TOO_MANY_FILES',
+    );
+  });
+});
