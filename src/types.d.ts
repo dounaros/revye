@@ -1,4 +1,5 @@
-/** Parsed source record: a brief headline followed by a `| 来源：` line. */
+/** Public TypeScript declarations for the layered Revye API. */
+
 export interface SourceRecord {
   headline: string;
   url: string;
