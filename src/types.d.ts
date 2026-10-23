@@ -61,6 +61,17 @@ export interface OwnershipRow {
   status: 'active' | 'frozen';
 }
 
+export interface CliIo {
+  stdout: { write(chunk: string): boolean };
+  stderr: { write(chunk: string): boolean };
+}
+
+export type ParsedCliArgs =
+  | { command: 'none' }
+  | { command: 'help' }
+  | { command: 'inventory' | 'validate' | 'map'; dir: string; out: string }
+  | { error: string };
+
 export declare const CORPUS_FILE_PATTERN: RegExp;
 export declare const SOURCE_PREFIX: string;
 export declare const GITHUB_URL_PATTERN: RegExp;
