@@ -48,6 +48,13 @@ export interface InventorySummary {
   issues: ValidationIssue[];
 }
 
+export interface InventoryReport extends InventorySummary {
+  titles: Set<string>;
+  headlines: Set<string>;
+  urls: Set<string>;
+  files: CorpusDocument[];
+}
+
 export interface OwnershipRow {
   path: string;
   role: string;
