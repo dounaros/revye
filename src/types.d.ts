@@ -7,7 +7,6 @@ export interface SourceRecord {
   line: number;
 }
 
-/** Structured view of one archived corpus document. */
 export interface CorpusDocument {
   fileName: string;
   title: string;
