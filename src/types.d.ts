@@ -75,6 +75,9 @@ export type ParsedCliArgs =
 export declare const CORPUS_FILE_PATTERN: RegExp;
 export declare const SOURCE_PREFIX: string;
 export declare const GITHUB_URL_PATTERN: RegExp;
+export declare const SECTION_PATTERN: RegExp;
+export declare const UPDATE_TIME_PREFIX: string;
+export declare const EOF_MARKER: string;
 export declare const DEFAULT_CORPUS_LIMITS: Readonly<CorpusLimits>;
 export declare const OWNERSHIP_TABLE: OwnershipRow[];
 
