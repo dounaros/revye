@@ -104,4 +104,6 @@ export declare function validateDocument(doc: CorpusDocument, limits?: CorpusLim
 export declare function inventoryCorpus(dir: string, options?: { limits?: Partial<CorpusLimits> }): Promise<InventoryReport>;
 export declare function summarizeReport(report: InventoryReport): InventorySummary;
 export declare function renderRepositoryMap(summary: InventorySummary, ownership?: OwnershipRow[]): string;
-export declare function runCli(argv?: string[]): Promise<number>;
+export declare function parseCliArgs(argv?: string[]): ParsedCliArgs;
+export declare function runCli(argv?: string[], io?: CliIo): Promise<number>;
+export declare function isDirectInvocation(moduleUrl: string, argv1?: string): boolean;
