@@ -101,14 +101,7 @@ export declare function writeLines(stream: CliIo['stdout'], lines: string[]): vo
 export declare function parseCorpusDocument(content: string, fileName?: string): CorpusDocument;
 export declare function resolveLimits(limits?: Partial<CorpusLimits>): CorpusLimits;
 export declare function validateDocument(doc: CorpusDocument, limits?: CorpusLimits): ValidationIssue[];
-export declare function inventoryCorpus(dir: string, options?: { limits?: Partial<CorpusLimits> }): Promise<InventorySummary & {
-  titles: Set<string>;
-  headlines: Set<string>;
-  urls: Set<string>;
-  files: CorpusDocument[];
-  updates: Record<string, number>;
-  issues: ValidationIssue[];
-}>;
-export declare function summarizeReport(report: unknown): InventorySummary;
+export declare function inventoryCorpus(dir: string, options?: { limits?: Partial<CorpusLimits> }): Promise<InventoryReport>;
+export declare function summarizeReport(report: InventoryReport): InventorySummary;
 export declare function renderRepositoryMap(summary: InventorySummary, ownership?: OwnershipRow[]): string;
 export declare function runCli(argv?: string[]): Promise<number>;
