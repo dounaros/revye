@@ -90,6 +90,14 @@ export declare class CorpusError extends Error {
   constructor(code: string, fileName: string, message: string);
 }
 
+export declare function errorCode(error: unknown): string;
+export declare function normalizeNewlines(content: string): string;
+export declare function splitLines(content: string): string[];
+export declare function readLabeledLine(lines: string[], index: number, label: string): string;
+export declare function escapeMarkdownCell(value: unknown): string;
+export declare function resolveIo(io?: CliIo): CliIo;
+export declare function writeLines(stream: CliIo['stdout'], lines: string[]): void;
+
 export declare function parseCorpusDocument(content: string, fileName?: string): CorpusDocument;
 export declare function validateDocument(doc: CorpusDocument, limits?: CorpusLimits): ValidationIssue[];
 export declare function inventoryCorpus(dir: string, options?: { limits?: Partial<CorpusLimits> }): Promise<InventorySummary & {
