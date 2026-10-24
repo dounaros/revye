@@ -13,3 +13,9 @@ export function resolveIo(io = defaultIo) {
   }
   return { stdout, stderr };
 }
+
+export function writeLines(stream, lines) {
+  for (const line of lines) {
+    stream.write(`${line}\n`);
+  }
+}
