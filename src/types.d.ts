@@ -99,6 +99,7 @@ export declare function resolveIo(io?: CliIo): CliIo;
 export declare function writeLines(stream: CliIo['stdout'], lines: string[]): void;
 
 export declare function parseCorpusDocument(content: string, fileName?: string): CorpusDocument;
+export declare function resolveLimits(limits?: Partial<CorpusLimits>): CorpusLimits;
 export declare function validateDocument(doc: CorpusDocument, limits?: CorpusLimits): ValidationIssue[];
 export declare function inventoryCorpus(dir: string, options?: { limits?: Partial<CorpusLimits> }): Promise<InventorySummary & {
   titles: Set<string>;
