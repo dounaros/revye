@@ -81,6 +81,8 @@ export declare const EOF_MARKER: string;
 export declare const DEFAULT_CORPUS_LIMITS: Readonly<CorpusLimits>;
 export declare const DEFAULT_MAP_OUTPUT: string;
 export declare const OWNERSHIP_TABLE: OwnershipRow[];
+export declare const USAGE: string;
+export declare const COMMANDS: readonly string[];
 
 export declare class CorpusError extends Error {
   readonly code: string;
