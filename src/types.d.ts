@@ -79,6 +79,7 @@ export declare const SECTION_PATTERN: RegExp;
 export declare const UPDATE_TIME_PREFIX: string;
 export declare const EOF_MARKER: string;
 export declare const DEFAULT_CORPUS_LIMITS: Readonly<CorpusLimits>;
+export declare const DEFAULT_MAP_OUTPUT: string;
 export declare const OWNERSHIP_TABLE: OwnershipRow[];
 
 export declare class CorpusError extends Error {
