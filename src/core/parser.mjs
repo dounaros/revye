@@ -49,3 +49,37 @@ export function parseCorpusDocument(content, fileName = '<unnamed>') {
     lineCount: lines.length,
   };
 }
+
+function parseSourceRecords(lines, recordsStart, fileName) {
+  const records = [];
+  let headline = null;
+  let firstRecordLine = lines.length;
+
+  for (let i = recordsStart; i < lines.length; i += 1) {
+    const line = lines[i];
+    if (line.startsWith(SOURCE_PREFIX)) {
+      if (firstRecordLine === lines.length) firstRecordLine = i - 1;
+      const url = line.slice(SOURCE_PREFIX.length).trim();
+      if (headline === null) {
+        throw new CorpusError('ORPHAN_SOURCE', fileName, `source at line ${i + 1} has no headline`);
+      }
+      records.push({ headline, url, line: i + 1 });
+      headline = null;
+      continue;
+    }
+    if (headline !== null) {
+      throw new CorpusError(
+        'MALFORMED_RECORD',
+        fileName,
+        `headline at line ${i} is not followed by a ${SOURCE_PREFIX} line`,
+      );
+    }
+    if (line.trim() !== '') {
+      headline = line.trim();
+    }
+  }
+  if (headline !== null) {
+    throw new CorpusError('TRAILING_HEADLINE', fileName, `headline at line ${lines.length - 1} has no source`);
+  }
+  return { records, firstRecordLine };
+}
