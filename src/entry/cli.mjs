@@ -97,3 +97,12 @@ export async function runCli(argv = process.argv.slice(2), io) {
     return 1;
   }
 }
+
+export function isDirectInvocation(moduleUrl, argv1 = process.argv[1]) {
+  if (!argv1) return false;
+  return path.resolve(argv1) === path.resolve(fileURLToPath(moduleUrl));
+}
+
+if (isDirectInvocation(import.meta.url)) {
+  process.exitCode = await runCli();
+}
