@@ -2,14 +2,8 @@
 /** Legacy CLI shim: delegates to the layered CLI entry point. */
 import { isDirectInvocation, runCli } from './entry/cli.mjs';
 
-export const OWNERSHIP_TABLE = [
-  { path: 'src/', role: 'Corpus parsing, validation, inventory and CLI entry points', status: 'active' },
-  { path: 'tests/', role: 'Unit tests for parsing, validation and CLI behavior', status: 'active' },
-  { path: 'docs/', role: 'Repository map, ownership rules and maintenance conventions', status: 'active' },
-  { path: 'README.md', role: 'Quick start, directory structure and contribution guide', status: 'active' },
-  { path: 'CHANGELOG.md', role: 'Chronological, versioned change records', status: 'active' },
-  { path: '<id>-<id>.md', role: 'Archived flat article corpus (500 files, immutable baseline)', status: 'frozen' },
-];
+export * from './entry/cli.mjs';
+export { OWNERSHIP_TABLE, renderRepositoryMap } from './core/index.mjs';
 
 const USAGE = `Usage: node src/cli.mjs <command> [options]
 
