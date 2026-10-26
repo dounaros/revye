@@ -1,7 +1,6 @@
 #!/usr/bin/env node
-import { promises as fs } from 'node:fs';
-import path from 'node:path';
-import { inventoryCorpus, summarizeReport, CorpusError } from './inventory.mjs';
+/** Legacy CLI shim: delegates to the layered CLI entry point. */
+import { isDirectInvocation, runCli } from './entry/cli.mjs';
 
 export const OWNERSHIP_TABLE = [
   { path: 'src/', role: 'Corpus parsing, validation, inventory and CLI entry points', status: 'active' },
