@@ -1,0 +1,16 @@
+/** Public domain API: parsing, validation, inventory and map rendering. */
+export {
+  CORPUS_FILE_PATTERN,
+  SOURCE_PREFIX,
+  GITHUB_URL_PATTERN,
+  SECTION_PATTERN,
+  UPDATE_TIME_PREFIX,
+  EOF_MARKER,
+  DEFAULT_CORPUS_LIMITS,
+  DEFAULT_MAP_OUTPUT,
+} from '../utils/constants.mjs';
+export { CorpusError, errorCode } from './errors.mjs';
+export { parseCorpusDocument } from './parser.mjs';
+export { resolveLimits, validateDocument } from './validator.mjs';
+export { inventoryCorpus, summarizeReport } from './inventory.mjs';
+export { OWNERSHIP_TABLE, renderRepositoryMap } from './ownership.mjs';
