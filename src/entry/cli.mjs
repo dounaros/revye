@@ -51,3 +51,49 @@ export function parseCliArgs(argv = []) {
   }
   return { command, dir, out };
 }
+
+export async function runCli(argv = process.argv.slice(2), io) {
+  const { stdout, stderr } = resolveIo(io);
+  const parsed = parseCliArgs(argv);
+  if (parsed.error) {
+    writeLines(stderr, [`Error: ${parsed.error}`, USAGE.trimEnd()]);
+    return 2;
+  }
+  if (parsed.command === 'help') {
+    stdout.write(USAGE);
+    return 0;
+  }
+  if (parsed.command === 'none') {
+    stdout.write(USAGE);
+    return 1;
+  }
+
+  try {
+    const report = await inventoryCorpus(parsed.dir);
+    const summary = summarizeReport(report);
+    if (parsed.command === 'inventory') {
+      stdout.write(`${JSON.stringify(summary, null, 2)}\n`);
+      return 0;
+    }
+    if (parsed.command === 'validate') {
+      if (report.issues.length > 0) {
+        writeLines(stderr, [
+          `Validation failed with ${report.issues.length} issue(s):`,
+          ...report.issues.slice(0, 50).map((issue) => `  [${issue.code}] ${issue.file}: ${issue.message}`),
+        ]);
+        return 1;
+      }
+      stdout.write(`Validation OK: ${report.corpusFileCount} corpus files, ${report.recordCount} records\n`);
+      return 0;
+    }
+
+    const target = path.resolve(parsed.out);
+    await fs.mkdir(path.dirname(target), { recursive: true });
+    await fs.writeFile(target, renderRepositoryMap(summary), 'utf8');
+    stdout.write(`Repository map written to ${target}\n`);
+    return 0;
+  } catch (error) {
+    writeLines(stderr, [`Error [${errorCode(error)}]: ${error.message}`]);
+    return 1;
+  }
+}
