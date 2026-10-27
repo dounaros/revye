@@ -8,10 +8,11 @@ export const SECTION_PATTERN = /^栏目：(.+?)　主题：(.+)$/;
 export const UPDATE_TIME_PREFIX = '更新时间：';
 export const EOF_MARKER = '(完)';
 
-export const DEFAULT_CORPUS_LIMITS = Object.freeze({
-  maxFileBytes: 300 * 1024,
-  maxFiles: 10_000,
-  maxRecords: 1_000_000,
+/** Fixed template line positions (0-based) for corpus document headers. */
+export const HEADER_LINE = Object.freeze({
+  title: 0,
+  updateTime: 2,
+  section: 4,
 });
 
 export const DEFAULT_MAP_OUTPUT = 'docs/REPOSITORY_MAP.md';
