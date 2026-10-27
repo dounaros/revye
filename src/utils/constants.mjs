@@ -15,4 +15,8 @@ export const HEADER_LINE = Object.freeze({
   section: 4,
 });
 
-export const DEFAULT_MAP_OUTPUT = 'docs/REPOSITORY_MAP.md';
+/** Required section labels in document order. */
+export const SECTION_LABELS = Object.freeze({
+  abstract: '摘要',
+  body: '正文',
+});
