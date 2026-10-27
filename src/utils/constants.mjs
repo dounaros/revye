@@ -1,4 +1,5 @@
 /** Shared corpus conventions, patterns and safety limits. */
+export { DEFAULT_CORPUS_LIMITS, DEFAULT_MAP_OUTPUT, MISSING_TIME_LABEL } from '../config/defaults.mjs';
 
 export const CORPUS_FILE_PATTERN = /^[a-z]{5}-\d{5}\.md$/;
 export const SOURCE_PREFIX = '| 来源：';
