@@ -1,0 +1,118 @@
+/**
+ * Strict configuration parser: validates format, types, required fields,
+ * aliases and numeric bounds before returning a complete frozen Config.
+ */
+import { promises as fs } from 'node:fs';
+import path from 'node:path';
+import { DEFAULT_CONFIG, DEFAULT_CONFIG_FILE, DEFAULT_ENCODING } from './defaults.mjs';
+import { CONFIG_SCHEMA, CONFIG_KEY_ALIASES, schemaField } from './schema.mjs';
+
+export class ConfigError extends Error {
+  constructor(code, message, field = null) {
+    super(message);
+    this.name = 'ConfigError';
+    this.code = code;
+    this.field = field;
+  }
+}
+
+/** Validate a raw JSON object and return a complete normalized configuration. */
+export function parseConfig(raw, base = {}) {
+  if (raw === null || raw === undefined) {
+    return resolveConfig(base);
+  }
+  if (typeof raw !== 'object' || Array.isArray(raw)) {
+    throw new ConfigError('CONFIG_FORMAT', 'configuration must be a JSON object');
+  }
+
+  const values = {};
+  for (const [key, value] of Object.entries(raw)) {
+    const canonical = Object.hasOwn(CONFIG_KEY_ALIASES, key) ? CONFIG_KEY_ALIASES[key] : key;
+    if (!schemaField(canonical)) {
+      throw new ConfigError('UNKNOWN_CONFIG_KEY', `unknown configuration key "${key}"`, key);
+    }
+    if (Object.hasOwn(values, canonical)) {
+      throw new ConfigError('DUPLICATE_CONFIG_KEY', `duplicate configuration key "${canonical}"`, canonical);
+    }
+    if (value === undefined) continue;
+    values[canonical] = validateField(canonical, value);
+  }
+
+  return resolveConfig({ ...base, ...values });
+}
+
+/** Merge partial overrides with defaults and validate the resulting contract. */
+export function resolveConfig(overrides = {}) {
+  if (overrides === null || typeof overrides !== 'object' || Array.isArray(overrides)) {
+    throw new ConfigError('CONFIG_FORMAT', 'configuration overrides must be an object');
+  }
+  const resolved = {};
+  for (const [key, field] of Object.entries(CONFIG_SCHEMA)) {
+    const raw = Object.hasOwn(overrides, key) ? overrides[key] : field.default;
+    resolved[key] = validateField(key, raw);
+    if (field.required && typeof resolved[key] === 'string' && resolved[key].trim() === '') {
+      throw new ConfigError('MISSING_REQUIRED_CONFIG', `"${key}" is required and must be a non-empty string`, key);
+    }
+  }
+  return Object.freeze(resolved);
+}
+
+/** Parse a JSON configuration string with explicit format and type errors. */
+export function parseConfigText(text, base = {}) {
+  if (typeof text !== 'string') {
+    throw new ConfigError('CONFIG_FORMAT', 'configuration text must be a string');
+  }
+  if (text.trim() === '') {
+    return parseConfig({}, base);
+  }
+  let raw;
+  try {
+    raw = JSON.parse(text);
+  } catch (error) {
+    throw new ConfigError('INVALID_CONFIG_JSON', `invalid JSON configuration: ${error.message}`);
+  }
+  return parseConfig(raw, base);
+}
+
+/** Read and parse a JSON configuration file from disk. */
+export async function loadConfigFile(filePath, base = {}) {
+  if (typeof filePath !== 'string' || filePath.trim() === '') {
+    throw new ConfigError('MISSING_CONFIG_PATH', 'config file path must be a non-empty string');
+  }
+  let text;
+  try {
+    text = await fs.readFile(path.resolve(filePath), DEFAULT_ENCODING);
+  } catch (error) {
+    throw new ConfigError('CONFIG_READ_FAILED', `cannot read config "${filePath}": ${error.message}`);
+  }
+  return parseConfigText(text, base);
+}
+
+/** Probe a directory for the default config file; return defaults when absent. */
+export async function discoverConfig(dir = DEFAULT_CONFIG.dir, fileName = DEFAULT_CONFIG_FILE) {
+  const candidate = path.join(dir, fileName);
+  try {
+    await fs.access(candidate);
+  } catch {
+    return resolveConfig({ dir });
+  }
+  return loadConfigFile(candidate, { dir });
+}
+
+function validateField(key, value) {
+  const field = CONFIG_SCHEMA[key];
+  if (field.type === 'string') {
+    if (typeof value !== 'string') {
+      throw new ConfigError('INVALID_CONFIG_TYPE', `"${key}" must be a string`, key);
+    }
+    return value.trim();
+  }
+  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < field.min) {
+    throw new ConfigError(
+      'INVALID_CONFIG_TYPE',
+      `"${key}" must be an integer >= ${field.min}`,
+      key,
+    );
+  }
+  return value;
+}
