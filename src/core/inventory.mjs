@@ -13,7 +13,12 @@ export async function inventoryCorpus(dir, options = {}) {
   if (typeof dir !== 'string' || dir.trim() === '') {
     throw new TypeError('dir must be a non-empty string');
   }
-  const limits = resolveLimits(options.limits);
+  const config = resolveConfig(options.config ?? {});
+  const limits = resolveLimits(options.limits ?? {
+    maxFiles: config.maxFiles,
+    maxFileBytes: config.maxFileBytes,
+    maxRecords: config.maxRecords,
+  });
   const resolved = path.resolve(dir);
   const entries = await fs.readdir(resolved, { withFileTypes: true });
   const files = entries
