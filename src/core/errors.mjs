@@ -12,5 +12,6 @@ export class CorpusError extends Error {
 
 export function errorCode(error) {
   if (error instanceof CorpusError) return error.code;
-  return typeof error?.code === 'string' && error.code ? error.code : 'ERROR';
+  if (typeof error?.code === 'string' && error.code) return error.code;
+  return ISSUE_CODES.ERROR;
 }
