@@ -1,4 +1,5 @@
 /** Domain error type shared by parsing, validation and inventory. */
+import { ISSUE_CODES } from '../contracts/issues.mjs';
 
 export class CorpusError extends Error {
   constructor(code, fileName, message) {
