@@ -1,6 +1,7 @@
 /** Directory inventory: scan, parse, validate and summarize a corpus. */
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
+import { DEFAULT_ENCODING, MISSING_TIME_LABEL, resolveConfig } from '../config/index.mjs';
 import { CORPUS_FILE_PATTERN } from '../utils/constants.mjs';
 import { CorpusError } from './errors.mjs';
 import { parseCorpusDocument } from './parser.mjs';
