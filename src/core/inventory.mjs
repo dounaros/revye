@@ -6,6 +6,8 @@ import { CORPUS_FILE_PATTERN } from '../utils/constants.mjs';
 import { CorpusError } from './errors.mjs';
 import { parseCorpusDocument } from './parser.mjs';
 import { resolveLimits, validateDocument } from './validator.mjs';
+import { ISSUE_CODES, createIssue } from '../contracts/issues.mjs';
+import { createInventoryReport, accumulateDocument, summarizeReport } from '../contracts/index.mjs';
 
 export async function inventoryCorpus(dir, options = {}) {
   if (typeof dir !== 'string' || dir.trim() === '') {
