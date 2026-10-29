@@ -27,7 +27,11 @@ export async function inventoryCorpus(dir, options = {}) {
     .sort();
 
   if (files.length > limits.maxFiles) {
-    throw new CorpusError('TOO_MANY_FILES', resolved, `file count ${files.length} exceeds ${limits.maxFiles}`);
+    throw new CorpusError(
+      ISSUE_CODES.TOO_MANY_FILES,
+      resolved,
+      `file count ${files.length} exceeds ${limits.maxFiles}`,
+    );
   }
 
   const report = {
