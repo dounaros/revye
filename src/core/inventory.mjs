@@ -43,7 +43,7 @@ export async function inventoryCorpus(dir, options = {}) {
     const bytes = Buffer.byteLength(raw, DEFAULT_ENCODING);
     report.totalBytes += bytes;
     if (bytes > limits.maxFileBytes) {
-      report.issues.push({ code: 'FILE_TOO_LARGE', file: name, line: null, message: `${bytes} bytes` });
+      report.issues.push(createIssue(ISSUE_CODES.FILE_TOO_LARGE, name, `${bytes} bytes`, null));
     }
     if (!name.endsWith('.md')) {
       continue;
