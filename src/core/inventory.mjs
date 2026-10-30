@@ -69,6 +69,9 @@ export async function inventoryCorpus(dir, options = {}) {
     report.issues.push(...validateDocument(doc, limits));
   }
 
+  report.updates = Object.fromEntries(
+    Object.entries(report.updates).sort((a, b) => a[0].localeCompare(b[0])),
+  );
   return report;
 }
 
