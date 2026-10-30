@@ -14,6 +14,8 @@ import {
 } from '../utils/constants.mjs';
 import { readLabeledLine, splitLines } from '../utils/text.mjs';
 import { CorpusError } from './errors.mjs';
+import { ISSUE_CODES, createIssue } from '../contracts/issues.mjs';
+import { createCorpusDocument, createSourceRecord } from '../contracts/index.mjs';
 
 export function parseCorpusDocument(content, fileName = '<unnamed>') {
   if (typeof content !== 'string') {
