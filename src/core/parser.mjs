@@ -9,6 +9,8 @@ import {
   SOURCE_PREFIX,
   UPDATE_TIME_PREFIX,
   EOF_MARKER,
+  HEADER_LINE,
+  SECTION_LABELS,
 } from '../utils/constants.mjs';
 import { readLabeledLine, splitLines } from '../utils/text.mjs';
 import { CorpusError } from './errors.mjs';
