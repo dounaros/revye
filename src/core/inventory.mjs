@@ -65,16 +65,7 @@ export async function inventoryCorpus(dir, options = {}) {
       throw error;
     }
 
-    report.files.push(doc);
-    report.recordCount += doc.records.length;
-    if (doc.crlf) report.crlfCount += 1;
-    report.titles.add(doc.title);
-    const timeKey = doc.updateTime || '(missing)';
-    report.updates[timeKey] = (report.updates[timeKey] || 0) + 1;
-    for (const record of doc.records) {
-      report.headlines.add(record.headline);
-      report.urls.add(record.url);
-    }
+    accumulateDocument(report, doc);
     report.issues.push(...validateDocument(doc, limits));
   }
 
