@@ -59,7 +59,7 @@ export async function inventoryCorpus(dir, options = {}) {
       doc = parseCorpusDocument(raw, name);
     } catch (error) {
       if (error instanceof CorpusError) {
-        report.issues.push({ code: error.code, file: name, line: null, message: error.message });
+        report.issues.push(createIssue(error.code, name, error.message, null));
         continue;
       }
       throw error;
