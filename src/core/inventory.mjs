@@ -39,8 +39,8 @@ export async function inventoryCorpus(dir, options = {}) {
 
   for (const name of files) {
     const fullPath = path.join(resolved, name);
-    const raw = await fs.readFile(fullPath, 'utf8');
-    const bytes = Buffer.byteLength(raw, 'utf8');
+    const raw = await fs.readFile(fullPath, DEFAULT_ENCODING);
+    const bytes = Buffer.byteLength(raw, DEFAULT_ENCODING);
     report.totalBytes += bytes;
     if (bytes > limits.maxFileBytes) {
       report.issues.push({ code: 'FILE_TOO_LARGE', file: name, line: null, message: `${bytes} bytes` });
