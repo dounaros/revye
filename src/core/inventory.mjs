@@ -75,23 +75,4 @@ export async function inventoryCorpus(dir, options = {}) {
   return report;
 }
 
-/** Convert an inventory report into a JSON-serializable summary. */
-export function summarizeReport(report) {
-  return {
-    directory: report.directory,
-    fileCount: report.fileCount,
-    corpusFileCount: report.corpusFileCount,
-    nonCorpusFiles: report.nonCorpusFiles,
-    totalBytes: report.totalBytes,
-    recordCount: report.recordCount,
-    crlfCount: report.crlfCount,
-    distinctTitles: report.titles.size,
-    distinctHeadlines: report.headlines.size,
-    distinctUrls: report.urls.size,
-    updates: Object.fromEntries(
-      Object.entries(report.updates).sort((a, b) => a[0].localeCompare(b[0])),
-    ),
-    issueCount: report.issues.length,
-    issues: report.issues.slice(0, 50),
-  };
-}
+export { summarizeReport, MISSING_TIME_LABEL };
