@@ -41,7 +41,7 @@ export function parseCorpusDocument(content, fileName = '<unnamed>') {
   const recordsStart = endMarker >= 0 ? endMarker + 1 : bodyIndex + 1;
   const { records, firstRecordLine } = parseSourceRecords(lines, recordsStart, fileName);
 
-  return {
+  return createCorpusDocument({
     fileName,
     title,
     updateTime,
