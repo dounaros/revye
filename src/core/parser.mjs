@@ -51,7 +51,7 @@ export function parseCorpusDocument(content, fileName = '<unnamed>') {
     records,
     crlf: content.includes('\r\n'),
     lineCount: lines.length,
-  };
+  });
 }
 
 function parseSourceRecords(lines, recordsStart, fileName) {
