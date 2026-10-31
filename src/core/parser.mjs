@@ -65,7 +65,7 @@ function parseSourceRecords(lines, recordsStart, fileName) {
       if (firstRecordLine === lines.length) firstRecordLine = i - 1;
       const url = line.slice(SOURCE_PREFIX.length).trim();
       if (headline === null) {
-        throw new CorpusError('ORPHAN_SOURCE', fileName, `source at line ${i + 1} has no headline`);
+        throw new CorpusError(ISSUE_CODES.ORPHAN_SOURCE, fileName, `source at line ${i + 1} has no headline`);
       }
       records.push({ headline, url, line: i + 1 });
       headline = null;
