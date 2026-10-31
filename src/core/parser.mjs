@@ -34,7 +34,7 @@ export function parseCorpusDocument(content, fileName = '<unnamed>') {
   const abstractIndex = lines.indexOf(SECTION_LABELS.abstract);
   const bodyIndex = lines.indexOf(SECTION_LABELS.body);
   if (abstractIndex < 0 || bodyIndex < 0 || abstractIndex >= bodyIndex) {
-    throw new CorpusError('MISSING_SECTIONS', fileName, 'expected 摘要 before 正文');
+    throw new CorpusError(ISSUE_CODES.MISSING_SECTIONS, fileName, 'expected 摘要 before 正文');
   }
 
   const endMarker = lines.indexOf(EOF_MARKER, bodyIndex + 1);
