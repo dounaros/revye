@@ -22,7 +22,7 @@ export function parseCorpusDocument(content, fileName = '<unnamed>') {
     throw new TypeError('content must be a string');
   }
   if (content.length === 0) {
-    throw new CorpusError('EMPTY_DOCUMENT', fileName, 'document is empty');
+    throw new CorpusError(ISSUE_CODES.EMPTY_DOCUMENT, fileName, 'document is empty');
   }
 
   const lines = splitLines(content);
