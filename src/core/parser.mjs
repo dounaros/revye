@@ -26,9 +26,9 @@ export function parseCorpusDocument(content, fileName = '<unnamed>') {
   }
 
   const lines = splitLines(content);
-  const title = lines[0]?.trim() ?? '';
-  const updateTime = readLabeledLine(lines, 2, UPDATE_TIME_PREFIX);
-  const sectionLine = lines[4]?.trim() ?? '';
+  const title = lines[HEADER_LINE.title]?.trim() ?? '';
+  const updateTime = readLabeledLine(lines, HEADER_LINE.updateTime, UPDATE_TIME_PREFIX);
+  const sectionLine = lines[HEADER_LINE.section]?.trim() ?? '';
   const sectionMatch = SECTION_PATTERN.exec(sectionLine);
 
   const abstractIndex = lines.indexOf('摘要');
