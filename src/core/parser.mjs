@@ -73,7 +73,7 @@ function parseSourceRecords(lines, recordsStart, fileName) {
     }
     if (headline !== null) {
       throw new CorpusError(
-        'MALFORMED_RECORD',
+        ISSUE_CODES.MALFORMED_RECORD,
         fileName,
         `headline at line ${i} is not followed by a ${SOURCE_PREFIX} line`,
       );
