@@ -83,7 +83,7 @@ function parseSourceRecords(lines, recordsStart, fileName) {
     }
   }
   if (headline !== null) {
-    throw new CorpusError('TRAILING_HEADLINE', fileName, `headline at line ${lines.length - 1} has no source`);
+    throw new CorpusError(ISSUE_CODES.TRAILING_HEADLINE, fileName, `headline at line ${lines.length - 1} has no source`);
   }
   return { records, firstRecordLine };
 }
