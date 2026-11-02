@@ -24,10 +24,10 @@ export function validateDocument(doc, limits = DEFAULT_CORPUS_LIMITS) {
   const issues = [];
   const add = (code, message, line) => issues.push(createIssue(code, doc.fileName, message, line));
 
-  if (!doc.title) add('MISSING_TITLE', 'missing title', 1);
-  if (!doc.updateTime) add('MISSING_UPDATE_TIME', 'missing 更新时间', 3);
-  if (!doc.column || !doc.topic) add('MISSING_SECTION', 'missing 栏目/主题 line', 5);
-  if (doc.records.length === 0) add('NO_RECORDS', 'document has no source records', null);
+  if (!doc.title) add(ISSUE_CODES.MISSING_TITLE, 'missing title', HEADER_LINE.title + 1);
+  if (!doc.updateTime) add(ISSUE_CODES.MISSING_UPDATE_TIME, 'missing 更新时间', HEADER_LINE.updateTime + 1);
+  if (!doc.column || !doc.topic) add(ISSUE_CODES.MISSING_SECTION, 'missing 栏目/主题 line', HEADER_LINE.section + 1);
+  if (doc.records.length === 0) add(ISSUE_CODES.NO_RECORDS, 'document has no source records', null);
   if (doc.records.length > limits.maxRecords) {
     add('TOO_MANY_RECORDS', `expected at most ${limits.maxRecords} records`, null);
   }
