@@ -5,7 +5,16 @@ import { ISSUE_CODES, createIssue } from '../contracts/issues.mjs';
 
 /** Resolve limits against the canonical defaults, validating numeric bounds. */
 export function resolveLimits(limits = {}) {
-  return { ...DEFAULT_CORPUS_LIMITS, ...limits };
+  if (limits === null || typeof limits !== 'object' || Array.isArray(limits)) {
+    throw new TypeError('limits must be an object');
+  }
+  const resolved = { ...DEFAULT_CORPUS_LIMITS, ...limits };
+  for (const [key, value] of Object.entries(resolved)) {
+    if (!Number.isSafeInteger(value) || value < 1) {
+      throw new RangeError(`limits.${key} must be a positive integer`);
+    }
+  }
+  return resolved;
 }
 
 export function validateDocument(doc, limits = DEFAULT_CORPUS_LIMITS) {
