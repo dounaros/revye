@@ -87,3 +87,5 @@ function parseSourceRecords(lines, recordsStart, fileName) {
   }
   return { records, firstRecordLine };
 }
+
+export { createIssue };
