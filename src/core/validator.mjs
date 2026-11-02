@@ -35,7 +35,7 @@ export function validateDocument(doc, limits = DEFAULT_CORPUS_LIMITS) {
   for (const record of doc.records) {
     if (!record.headline) add(ISSUE_CODES.EMPTY_HEADLINE, 'empty headline', record.line - 1);
     if (!GITHUB_URL_PATTERN.test(record.url)) {
-      add('INVALID_SOURCE_URL', `unexpected source URL: ${record.url}`, record.line);
+      add(ISSUE_CODES.INVALID_SOURCE_URL, `unexpected source URL: ${record.url}`, record.line);
     }
   }
   return issues;
