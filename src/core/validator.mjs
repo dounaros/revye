@@ -29,7 +29,7 @@ export function validateDocument(doc, limits = DEFAULT_CORPUS_LIMITS) {
   if (!doc.column || !doc.topic) add(ISSUE_CODES.MISSING_SECTION, 'missing 栏目/主题 line', HEADER_LINE.section + 1);
   if (doc.records.length === 0) add(ISSUE_CODES.NO_RECORDS, 'document has no source records', null);
   if (doc.records.length > limits.maxRecords) {
-    add('TOO_MANY_RECORDS', `expected at most ${limits.maxRecords} records`, null);
+    add(ISSUE_CODES.TOO_MANY_RECORDS, `expected at most ${limits.maxRecords} records`, null);
   }
 
   for (const record of doc.records) {
