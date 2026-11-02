@@ -18,6 +18,9 @@ export function resolveLimits(limits = {}) {
 }
 
 export function validateDocument(doc, limits = DEFAULT_CORPUS_LIMITS) {
+  if (!doc || typeof doc !== 'object' || !Array.isArray(doc.records)) {
+    throw new TypeError('doc must be a CorpusDocument with records array');
+  }
   const issues = [];
   const add = (code, message, line) => issues.push({ code, file: doc.fileName, line, message });
 
