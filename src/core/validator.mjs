@@ -22,7 +22,7 @@ export function validateDocument(doc, limits = DEFAULT_CORPUS_LIMITS) {
     throw new TypeError('doc must be a CorpusDocument with records array');
   }
   const issues = [];
-  const add = (code, message, line) => issues.push({ code, file: doc.fileName, line, message });
+  const add = (code, message, line) => issues.push(createIssue(code, doc.fileName, message, line));
 
   if (!doc.title) add('MISSING_TITLE', 'missing title', 1);
   if (!doc.updateTime) add('MISSING_UPDATE_TIME', 'missing 更新时间', 3);
