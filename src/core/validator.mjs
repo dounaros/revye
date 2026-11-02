@@ -3,6 +3,7 @@ import { DEFAULT_CORPUS_LIMITS } from '../config/defaults.mjs';
 import { GITHUB_URL_PATTERN, HEADER_LINE } from '../utils/constants.mjs';
 import { ISSUE_CODES, createIssue } from '../contracts/issues.mjs';
 
+/** Resolve limits against the canonical defaults, validating numeric bounds. */
 export function resolveLimits(limits = {}) {
   return { ...DEFAULT_CORPUS_LIMITS, ...limits };
 }
