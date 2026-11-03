@@ -27,4 +27,5 @@ export {
   parseConfigText,
   loadConfigFile,
   discoverConfig,
+  wrapConfigError,
 } from './parse.mjs';
