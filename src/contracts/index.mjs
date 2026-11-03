@@ -1,0 +1,83 @@
+/**
+ * Shared domain contracts: canonical result shapes and record constructors.
+ * Keeps return-value field names consistent across parser, validator and inventory.
+ */
+import { MISSING_TIME_LABEL, DEFAULT_CONFIG } from '../config/defaults.mjs';
+import { createIssue } from './issues.mjs';
+
+/** Create a SourceRecord contract value (1-based line). */
+export function createSourceRecord(headline, url, line) {
+  return { headline, url, line };
+}
+
+/** Create a CorpusDocument contract value. */
+export function createCorpusDocument(fields) {
+  return {
+    fileName: fields.fileName,
+    title: fields.title,
+    updateTime: fields.updateTime,
+    column: fields.column,
+    topic: fields.topic,
+    articleLines: fields.articleLines,
+    records: fields.records,
+    crlf: fields.crlf,
+    lineCount: fields.lineCount,
+  };
+}
+
+/** Create an empty InventoryReport accumulator with canonical field names. */
+export function createInventoryReport(directory) {
+  return {
+    directory,
+    fileCount: 0,
+    corpusFileCount: 0,
+    nonCorpusFiles: [],
+    totalBytes: 0,
+    recordCount: 0,
+    crlfCount: 0,
+    updates: {},
+    titles: new Set(),
+    headlines: new Set(),
+    urls: new Set(),
+    issues: [],
+    maxIssues: DEFAULT_CONFIG.maxIssues,
+  };
+}
+
+/** Update a report accumulator with a parsed document. */
+export function accumulateDocument(report, doc) {
+  report.files.push(doc);
+  report.recordCount += doc.records.length;
+  if (doc.crlf) report.crlfCount += 1;
+  report.titles.add(doc.title);
+  const timeKey = doc.updateTime || MISSING_TIME_LABEL;
+  report.updates[timeKey] = (report.updates[timeKey] || 0) + 1;
+  for (const record of doc.records) {
+    report.headlines.add(record.headline);
+    report.urls.add(record.url);
+  }
+}
+
+/** Convert an InventoryReport into a JSON-serializable InventorySummary. */
+export function summarizeReport(report) {
+  const maxIssues = report.maxIssues ?? DEFAULT_CONFIG.maxIssues;
+  return {
+    directory: report.directory,
+    fileCount: report.fileCount,
+    corpusFileCount: report.corpusFileCount,
+    nonCorpusFiles: report.nonCorpusFiles,
+    totalBytes: report.totalBytes,
+    recordCount: report.recordCount,
+    crlfCount: report.crlfCount,
+    distinctTitles: report.titles.size,
+    distinctHeadlines: report.headlines.size,
+    distinctUrls: report.urls.size,
+    updates: Object.fromEntries(
+      Object.entries(report.updates).sort((a, b) => a[0].localeCompare(b[0])),
+    ),
+    issueCount: report.issues.length,
+    issues: report.issues.slice(0, maxIssues),
+  };
+}
+
+export { createIssue };
