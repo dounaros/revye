@@ -6,6 +6,7 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { DEFAULT_CONFIG, DEFAULT_CONFIG_FILE, DEFAULT_ENCODING } from './defaults.mjs';
 import { CONFIG_SCHEMA, CONFIG_KEY_ALIASES, schemaField } from './schema.mjs';
+import { ConfigError, ExternalIoError, ERROR_CODES, toRevyeError } from '../errors/index.mjs';
 
 export class ConfigError extends Error {
   constructor(code, message, field = null) {
