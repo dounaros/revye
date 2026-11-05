@@ -82,6 +82,7 @@ export async function loadConfigFile(filePath, base = {}) {
   if (typeof filePath !== 'string' || filePath.trim() === '') {
     throw new ConfigError(ERROR_CODES.MISSING_CONFIG_PATH, 'config file path must be a non-empty string');
   }
+  const resolvedPath = path.resolve(filePath);
   let text;
   try {
     text = await fs.readFile(path.resolve(filePath), DEFAULT_ENCODING);
