@@ -8,14 +8,7 @@ import { DEFAULT_CONFIG, DEFAULT_CONFIG_FILE, DEFAULT_ENCODING } from './default
 import { CONFIG_SCHEMA, CONFIG_KEY_ALIASES, schemaField } from './schema.mjs';
 import { ConfigError, ExternalIoError, ERROR_CODES, toRevyeError } from '../errors/index.mjs';
 
-export class ConfigError extends Error {
-  constructor(code, message, field = null) {
-    super(message);
-    this.name = 'ConfigError';
-    this.code = code;
-    this.field = field;
-  }
-}
+export { ConfigError };
 
 /** Validate a raw JSON object and return a complete normalized configuration. */
 export function parseConfig(raw, base = {}) {
