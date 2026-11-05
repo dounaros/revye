@@ -85,7 +85,7 @@ export async function loadConfigFile(filePath, base = {}) {
   const resolvedPath = path.resolve(filePath);
   let text;
   try {
-    text = await fs.readFile(path.resolve(filePath), DEFAULT_ENCODING);
+    text = await fs.readFile(resolvedPath, DEFAULT_ENCODING);
   } catch (error) {
     throw new ConfigError('CONFIG_READ_FAILED', `cannot read config "${filePath}": ${error.message}`);
   }
