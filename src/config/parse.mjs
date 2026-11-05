@@ -80,7 +80,7 @@ export function parseConfigText(text, base = {}) {
 /** Read and parse a JSON configuration file from disk. */
 export async function loadConfigFile(filePath, base = {}) {
   if (typeof filePath !== 'string' || filePath.trim() === '') {
-    throw new ConfigError('MISSING_CONFIG_PATH', 'config file path must be a non-empty string');
+    throw new ConfigError(ERROR_CODES.MISSING_CONFIG_PATH, 'config file path must be a non-empty string');
   }
   let text;
   try {
