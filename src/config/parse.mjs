@@ -16,7 +16,7 @@ export function parseConfig(raw, base = {}) {
     return resolveConfig(base);
   }
   if (typeof raw !== 'object' || Array.isArray(raw)) {
-    throw new ConfigError('CONFIG_FORMAT', 'configuration must be a JSON object');
+    throw new ConfigError(ERROR_CODES.CONFIG_FORMAT, 'configuration must be a JSON object');
   }
 
   const values = {};
