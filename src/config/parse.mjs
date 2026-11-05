@@ -67,7 +67,12 @@ export function parseConfigText(text, base = {}) {
   try {
     raw = JSON.parse(text);
   } catch (error) {
-    throw new ConfigError('INVALID_CONFIG_JSON', `invalid JSON configuration: ${error.message}`);
+    throw new ConfigError(
+      ERROR_CODES.INVALID_CONFIG_JSON,
+      `invalid JSON configuration: ${error.message}`,
+      null,
+      { cause: error },
+    );
   }
   return parseConfig(raw, base);
 }
