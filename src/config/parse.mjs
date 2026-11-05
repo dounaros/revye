@@ -45,7 +45,11 @@ export function resolveConfig(overrides = {}) {
     const raw = Object.hasOwn(overrides, key) ? overrides[key] : field.default;
     resolved[key] = validateField(key, raw);
     if (field.required && typeof resolved[key] === 'string' && resolved[key].trim() === '') {
-      throw new ConfigError('MISSING_REQUIRED_CONFIG', `"${key}" is required and must be a non-empty string`, key);
+      throw new ConfigError(
+        ERROR_CODES.MISSING_REQUIRED_CONFIG,
+        `"${key}" is required and must be a non-empty string`,
+        key,
+      );
     }
   }
   return Object.freeze(resolved);
