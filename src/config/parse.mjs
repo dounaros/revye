@@ -26,7 +26,7 @@ export function parseConfig(raw, base = {}) {
       throw new ConfigError(ERROR_CODES.UNKNOWN_CONFIG_KEY, `unknown configuration key "${key}"`, key);
     }
     if (Object.hasOwn(values, canonical)) {
-      throw new ConfigError('DUPLICATE_CONFIG_KEY', `duplicate configuration key "${canonical}"`, canonical);
+      throw new ConfigError(ERROR_CODES.DUPLICATE_CONFIG_KEY, `duplicate configuration key "${canonical}"`, canonical);
     }
     if (value === undefined) continue;
     values[canonical] = validateField(canonical, value);
