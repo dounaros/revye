@@ -38,7 +38,7 @@ export function parseConfig(raw, base = {}) {
 /** Merge partial overrides with defaults and validate the resulting contract. */
 export function resolveConfig(overrides = {}) {
   if (overrides === null || typeof overrides !== 'object' || Array.isArray(overrides)) {
-    throw new ConfigError('CONFIG_FORMAT', 'configuration overrides must be an object');
+    throw new ConfigError(ERROR_CODES.CONFIG_FORMAT, 'configuration overrides must be an object');
   }
   const resolved = {};
   for (const [key, field] of Object.entries(CONFIG_SCHEMA)) {
