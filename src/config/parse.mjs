@@ -108,8 +108,16 @@ export async function discoverConfig(dir = DEFAULT_CONFIG.dir, fileName = DEFAUL
   const candidate = path.join(dir, fileName);
   try {
     await fs.access(candidate);
-  } catch {
-    return resolveConfig({ dir });
+  } catch (error) {
+    if (error?.code === 'ENOENT') {
+      return resolveConfig({ dir });
+    }
+    throw new ExternalIoError(
+      ERROR_CODES.CONFIG_READ_FAILED,
+      `cannot access config "${candidate}"`,
+      candidate,
+      error,
+    );
   }
   return loadConfigFile(candidate, { dir });
 }
