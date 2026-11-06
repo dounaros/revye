@@ -132,7 +132,7 @@ function validateField(key, value) {
   }
   if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < field.min) {
     throw new ConfigError(
-      'INVALID_CONFIG_TYPE',
+      ERROR_CODES.INVALID_CONFIG_TYPE,
       `"${key}" must be an integer >= ${field.min}`,
       key,
     );
