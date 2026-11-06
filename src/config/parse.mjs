@@ -87,7 +87,12 @@ export async function loadConfigFile(filePath, base = {}) {
   try {
     text = await fs.readFile(resolvedPath, DEFAULT_ENCODING);
   } catch (error) {
-    throw new ConfigError('CONFIG_READ_FAILED', `cannot read config "${filePath}": ${error.message}`);
+    throw new ExternalIoError(
+      ERROR_CODES.CONFIG_READ_FAILED,
+      `cannot read config "${filePath}"`,
+      resolvedPath,
+      error,
+    );
   }
   return parseConfigText(text, base);
 }
