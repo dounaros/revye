@@ -140,3 +140,10 @@ function validateField(key, value) {
   }
   return value;
 }
+
+/** Convert arbitrary caught config errors into a typed ConfigError. */
+export function wrapConfigError(error, code = ERROR_CODES.CONFIG_FORMAT) {
+  const typed = toRevyeError(error, code);
+  if (typed instanceof ConfigError) return typed;
+  return new ConfigError(typed.code, typed.message, typed.field ?? null, { cause: error });
+}
