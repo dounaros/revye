@@ -1,6 +1,7 @@
 /**
  * Canonical issue codes and factory for validation/parsing diagnostics.
- * All issue codes use UPPER_SNAKE_CASE per CONFIG_NAMING.issueCodes.
+ * Codes are sourced from the unified catalogue so issues and thrown errors
+ * always share the same UPPER_SNAKE_CASE vocabulary.
  */
 export const ISSUE_CODES = Object.freeze({
   EMPTY_DOCUMENT: 'EMPTY_DOCUMENT',
