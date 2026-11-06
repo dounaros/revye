@@ -52,3 +52,35 @@ export class CorpusError extends RevyeError {
 }
 
 /** Boundary violation for function arguments, numeric ranges and state. */
+export class InputError extends RevyeError {
+  constructor(code, message, parameter = null, context = {}) {
+    super(code, message, { ...context, parameter });
+    this.parameter = parameter;
+  }
+}
+
+/** Wrapped failure of an external operation (filesystem, process, network). */
+export class ExternalIoError extends RevyeError {
+  constructor(code, message, targetPath, cause = undefined, context = {}) {
+    super(code, `${message}: ${cause?.message ?? String(cause ?? 'unknown cause')}`, {
+      ...context,
+      path: targetPath,
+      cause,
+    });
+    this.path = targetPath;
+  }
+}
+
+/** Extract a stable canonical error code from any thrown value. */
+export function errorCode(error) {
+  if (error instanceof RevyeError) return error.code;
+  if (typeof error?.code === 'string' && isKnownErrorCode(error.code)) return error.code;
+  return ERROR_CODES.ERROR;
+}
+
+/** Create a typed error from an arbitrary caught value with a default code. */
+export function toRevyeError(error, code = ERROR_CODES.ERROR, context = {}) {
+  if (error instanceof RevyeError) return error;
+  const message = error instanceof Error ? error.message : String(error);
+  return new RevyeError(code, message, { ...context, cause: error });
+}
