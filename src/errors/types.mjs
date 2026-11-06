@@ -1,0 +1,35 @@
+/**
+ * Typed error hierarchy with unified error codes and diagnostic context.
+ *
+ * Hierarchy:
+ *   RevyeError
+ *     ├── ConfigError        (config parsing/loading; carries `field`)
+ *     ├── CorpusError        (document/file scoped; carries `fileName`, `line`)
+ *     ├── InputError         (boundary violations; carries `parameter`, `value`)
+ *     └── ExternalIoError    (wrapped filesystem/external failures; carries `cause`, `path`)
+ */
+import { ERROR_CODES, isKnownErrorCode } from './codes.mjs';
+
+/** Base class for every error thrown by Revye. */
+export class RevyeError extends Error {
+  constructor(code, message, context = {}) {
+    const safeCode = isKnownErrorCode(code) ? code : ERROR_CODES.ERROR;
+    super(message);
+    this.name = new.target.name;
+    this.code = safeCode;
+    this.context = Object.freeze({ ...context });
+    if (context.cause !== undefined) {
+      this.cause = context.cause;
+    }
+  }
+
+  /** Return a single-line diagnostic string suitable for logs and CLI stderr. */
+  toDiagnostic() {
+    const parts = [`[${this.code}] ${this.message}`];
+    if (this.fileName) parts.push(`file=${this.fileName}`);
+    if (this.field) parts.push(`field=${this.field}`);
+    if (this.line != null) parts.push(`line=${this.line}`);
+    if (this.path) parts.push(`path=${this.path}`);
+    return parts.join(' ');
+  }
+}
