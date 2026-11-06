@@ -15,5 +15,10 @@ export const ISSUE_CODES = Object.freeze({ ...ERROR_CODES });
  * @param {number|null} [line]
  */
 export function createIssue(code, file, message, line = null) {
-  return { code, file, line, message };
+  return {
+    code: typeof code === 'string' && code ? code : ERROR_CODES.ERROR,
+    file: typeof file === 'string' ? file : '<unnamed>',
+    line: Number.isSafeInteger(line) && line >= 1 ? line : null,
+    message: typeof message === 'string' ? message : String(message ?? ''),
+  };
 }
