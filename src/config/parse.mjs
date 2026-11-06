@@ -99,6 +99,12 @@ export async function loadConfigFile(filePath, base = {}) {
 
 /** Probe a directory for the default config file; return defaults when absent. */
 export async function discoverConfig(dir = DEFAULT_CONFIG.dir, fileName = DEFAULT_CONFIG_FILE) {
+  if (typeof dir !== 'string' || dir.trim() === '') {
+    throw new ConfigError(ERROR_CODES.MISSING_REQUIRED_CONFIG, '"dir" must be a non-empty string', 'dir');
+  }
+  if (typeof fileName !== 'string' || fileName.trim() === '') {
+    throw new ConfigError(ERROR_CODES.MISSING_REQUIRED_CONFIG, '"fileName" must be a non-empty string', 'fileName');
+  }
   const candidate = path.join(dir, fileName);
   try {
     await fs.access(candidate);
