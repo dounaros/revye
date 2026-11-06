@@ -135,6 +135,7 @@ function validateField(key, value) {
       ERROR_CODES.INVALID_CONFIG_TYPE,
       `"${key}" must be an integer >= ${field.min}`,
       key,
+      { value },
     );
   }
   return value;
