@@ -33,3 +33,22 @@ export class RevyeError extends Error {
     return parts.join(' ');
   }
 }
+
+/** Configuration validation or config file I/O error. */
+export class ConfigError extends RevyeError {
+  constructor(code, message, field = null, context = {}) {
+    super(code, message, { ...context, field });
+    this.field = field;
+  }
+}
+
+/** Document- or file-scoped corpus error (parsing, limits, state). */
+export class CorpusError extends RevyeError {
+  constructor(code, fileName, message, context = {}) {
+    super(code, `${fileName}: ${message}`, { ...context, fileName });
+    this.fileName = fileName;
+    this.line = context.line ?? null;
+  }
+}
+
+/** Boundary violation for function arguments, numeric ranges and state. */
