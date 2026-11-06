@@ -126,7 +126,7 @@ function validateField(key, value) {
   const field = CONFIG_SCHEMA[key];
   if (field.type === 'string') {
     if (typeof value !== 'string') {
-      throw new ConfigError('INVALID_CONFIG_TYPE', `"${key}" must be a string`, key);
+      throw new ConfigError(ERROR_CODES.INVALID_CONFIG_TYPE, `"${key}" must be a string`, key, { value });
     }
     return value.trim();
   }
