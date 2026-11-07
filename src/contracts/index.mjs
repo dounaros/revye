@@ -6,6 +6,25 @@ import { MISSING_TIME_LABEL, DEFAULT_CONFIG } from '../config/defaults.mjs';
 import { InputError, ERROR_CODES } from '../errors/index.mjs';
 import { createIssue } from './issues.mjs';
 
+function requireString(value, parameter, { allowEmpty = true } = {}) {
+  if (typeof value !== 'string') {
+    throw new InputError(
+      ERROR_CODES.INVALID_TYPE,
+      `${parameter} must be a string`,
+      parameter,
+      { value },
+    );
+  }
+  if (!allowEmpty && value.trim() === '') {
+    throw new InputError(
+      ERROR_CODES.MISSING_ARGUMENT,
+      `${parameter} must be a non-empty string`,
+      parameter,
+    );
+  }
+  return value;
+}
+
 /** Create a SourceRecord contract value (1-based line). */
 export function createSourceRecord(headline, url, line) {
   return { headline, url, line };
