@@ -27,6 +27,16 @@ function requireString(value, parameter, { allowEmpty = true } = {}) {
 
 /** Create a SourceRecord contract value (1-based line). */
 export function createSourceRecord(headline, url, line) {
+  requireString(headline, 'headline');
+  requireString(url, 'url');
+  if (!Number.isSafeInteger(line) || line < 1) {
+    throw new InputError(
+      ERROR_CODES.INVALID_RANGE,
+      'line must be a positive integer (1-based)',
+      'line',
+      { value: line },
+    );
+  }
   return { headline, url, line };
 }
 
