@@ -63,3 +63,10 @@ export const ERROR_CODE_CATALOG = Object.freeze({
   // Fallback
   ERROR: { category: ERROR_CATEGORIES.INTERNAL, description: 'Unclassified error' },
 });
+
+/** All canonical error codes (frozen array for documentation and tests). */
+export const ERROR_CODES = Object.freeze(Object.fromEntries(
+  Object.keys(ERROR_CODE_CATALOG).map((code) => [code, code]),
+));
+
+/** Return true when `code` is a registered canonical error code. */
