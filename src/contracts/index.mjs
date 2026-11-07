@@ -3,6 +3,7 @@
  * Keeps return-value field names consistent across parser, validator and inventory.
  */
 import { MISSING_TIME_LABEL, DEFAULT_CONFIG } from '../config/defaults.mjs';
+import { InputError, ERROR_CODES } from '../errors/index.mjs';
 import { createIssue } from './issues.mjs';
 
 /** Create a SourceRecord contract value (1-based line). */
