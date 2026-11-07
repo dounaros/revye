@@ -70,3 +70,11 @@ export const ERROR_CODES = Object.freeze(Object.fromEntries(
 ));
 
 /** Return true when `code` is a registered canonical error code. */
+export function isKnownErrorCode(code) {
+  return typeof code === 'string' && Object.hasOwn(ERROR_CODE_CATALOG, code);
+}
+
+/** Return catalogue metadata for a code, falling back to ERROR. */
+export function errorCodeInfo(code) {
+  return ERROR_CODE_CATALOG[code] ?? ERROR_CODE_CATALOG.ERROR;
+}
