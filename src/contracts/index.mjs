@@ -63,7 +63,7 @@ export function createCorpusDocument(fields) {
     topic: requireString(fields.topic, 'topic'),
     articleLines: fields.articleLines,
     records: fields.records,
-    crlf: fields.crlf,
+    crlf: Boolean(fields.crlf),
     lineCount: fields.lineCount,
   };
 }
