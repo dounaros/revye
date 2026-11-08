@@ -56,11 +56,11 @@ export function createCorpusDocument(fields) {
     throw new InputError(ERROR_CODES.INVALID_RANGE, 'lineCount must be a non-negative integer', 'lineCount');
   }
   return {
-    fileName: fields.fileName,
-    title: fields.title,
-    updateTime: fields.updateTime,
-    column: fields.column,
-    topic: fields.topic,
+    fileName,
+    title: requireString(fields.title, 'title'),
+    updateTime: requireString(fields.updateTime, 'updateTime'),
+    column: requireString(fields.column, 'column'),
+    topic: requireString(fields.topic, 'topic'),
     articleLines: fields.articleLines,
     records: fields.records,
     crlf: fields.crlf,
