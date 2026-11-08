@@ -42,6 +42,19 @@ export function createSourceRecord(headline, url, line) {
 
 /** Create a CorpusDocument contract value. */
 export function createCorpusDocument(fields) {
+  if (fields === null || typeof fields !== 'object' || Array.isArray(fields)) {
+    throw new InputError(ERROR_CODES.INVALID_TYPE, 'fields must be an object', 'fields');
+  }
+  const fileName = requireString(fields.fileName, 'fileName', { allowEmpty: false });
+  if (!Array.isArray(fields.records)) {
+    throw new InputError(ERROR_CODES.INVALID_TYPE, 'records must be an array', 'records');
+  }
+  if (!Array.isArray(fields.articleLines)) {
+    throw new InputError(ERROR_CODES.INVALID_TYPE, 'articleLines must be an array', 'articleLines');
+  }
+  if (!Number.isSafeInteger(fields.lineCount) || fields.lineCount < 0) {
+    throw new InputError(ERROR_CODES.INVALID_RANGE, 'lineCount must be a non-negative integer', 'lineCount');
+  }
   return {
     fileName: fields.fileName,
     title: fields.title,
