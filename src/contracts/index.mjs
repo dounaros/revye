@@ -74,6 +74,7 @@ export function createInventoryReport(directory) {
     directory: requireString(directory, 'directory', { allowEmpty: false }),
     fileCount: 0,
     corpusFileCount: 0,
+    files: [],
     nonCorpusFiles: [],
     totalBytes: 0,
     recordCount: 0,
