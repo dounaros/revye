@@ -71,7 +71,7 @@ export function createCorpusDocument(fields) {
 /** Create an empty InventoryReport accumulator with canonical field names. */
 export function createInventoryReport(directory) {
   return {
-    directory,
+    directory: requireString(directory, 'directory', { allowEmpty: false }),
     fileCount: 0,
     corpusFileCount: 0,
     nonCorpusFiles: [],
