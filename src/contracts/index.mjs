@@ -90,6 +90,12 @@ export function createInventoryReport(directory) {
 
 /** Update a report accumulator with a parsed document. */
 export function accumulateDocument(report, doc) {
+  if (report === null || typeof report !== 'object' || !Array.isArray(report.files)) {
+    throw new InputError(ERROR_CODES.INVALID_STATE, 'report must be an inventory report accumulator', 'report');
+  }
+  if (doc === null || typeof doc !== 'object' || !Array.isArray(doc.records)) {
+    throw new InputError(ERROR_CODES.INVALID_TYPE, 'doc must be a CorpusDocument', 'doc');
+  }
   report.files.push(doc);
   report.recordCount += doc.records.length;
   if (doc.crlf) report.crlfCount += 1;
