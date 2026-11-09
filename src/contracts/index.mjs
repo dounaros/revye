@@ -110,7 +110,13 @@ export function accumulateDocument(report, doc) {
 
 /** Convert an InventoryReport into a JSON-serializable InventorySummary. */
 export function summarizeReport(report) {
-  const maxIssues = report.maxIssues ?? DEFAULT_CONFIG.maxIssues;
+  if (report === null || typeof report !== 'object') {
+    throw new InputError(ERROR_CODES.INVALID_TYPE, 'report must be an inventory report', 'report');
+  }
+  const rawMaxIssues = report.maxIssues ?? DEFAULT_CONFIG.maxIssues;
+  const maxIssues = Number.isSafeInteger(rawMaxIssues) && rawMaxIssues >= 1
+    ? rawMaxIssues
+    : DEFAULT_CONFIG.maxIssues;
   return {
     directory: report.directory,
     fileCount: report.fileCount,
