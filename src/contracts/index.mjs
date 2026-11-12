@@ -129,7 +129,7 @@ export function summarizeReport(report) {
     distinctHeadlines: report.headlines?.size ?? 0,
     distinctUrls: report.urls?.size ?? 0,
     updates: Object.fromEntries(
-      Object.entries(report.updates).sort((a, b) => a[0].localeCompare(b[0])),
+      Object.entries(report.updates ?? {}).sort((a, b) => a[0].localeCompare(b[0])),
     ),
     issueCount: report.issues.length,
     issues: report.issues.slice(0, maxIssues),
