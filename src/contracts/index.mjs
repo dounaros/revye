@@ -125,9 +125,9 @@ export function summarizeReport(report) {
     totalBytes: report.totalBytes,
     recordCount: report.recordCount,
     crlfCount: report.crlfCount,
-    distinctTitles: report.titles.size,
-    distinctHeadlines: report.headlines.size,
-    distinctUrls: report.urls.size,
+    distinctTitles: report.titles?.size ?? 0,
+    distinctHeadlines: report.headlines?.size ?? 0,
+    distinctUrls: report.urls?.size ?? 0,
     updates: Object.fromEntries(
       Object.entries(report.updates).sort((a, b) => a[0].localeCompare(b[0])),
     ),
