@@ -131,8 +131,8 @@ export function summarizeReport(report) {
     updates: Object.fromEntries(
       Object.entries(report.updates ?? {}).sort((a, b) => a[0].localeCompare(b[0])),
     ),
-    issueCount: report.issues.length,
-    issues: report.issues.slice(0, maxIssues),
+    issueCount: report.issues?.length ?? 0,
+    issues: (report.issues ?? []).slice(0, maxIssues),
   };
 }
 
