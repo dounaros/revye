@@ -10,6 +10,26 @@
  */
 import { ERROR_CODES, isKnownErrorCode } from './codes.mjs';
 
+/** Serialize an arbitrary value into a JSON-safe diagnostic value. */
+function serializeContextValue(value, depth = 0) {
+  if (value === null || value === undefined) return null;
+  if (typeof value === 'string' || typeof value === 'boolean') return value;
+  if (typeof value === 'number') return Number.isFinite(value) ? value : String(value);
+  if (value instanceof Error) {
+    return { name: value.name, message: value.message, code: errorCode(value) };
+  }
+  if (depth >= 3) return '[truncated]';
+  if (Array.isArray(value)) return value.slice(0, 20).map((v) => serializeContextValue(v, depth + 1));
+  if (typeof value === 'object') {
+    const out = {};
+    for (const [key, entry] of Object.entries(value).slice(0, 30)) {
+      out[key] = serializeContextValue(entry, depth + 1);
+    }
+    return out;
+  }
+  return String(value);
+}
+
 /** Base class for every error thrown by Revye. */
 export class RevyeError extends Error {
   constructor(code, message, context = {}) {
