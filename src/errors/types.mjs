@@ -56,6 +56,51 @@ export class RevyeError extends Error {
     if (this.path) parts.push(`path=${this.path}`);
     return parts.join(' ');
   }
+
+  /** Return a structured, JSON-serializable error record for logs and reports. */
+  toJSON() {
+    const record = {
+      name: this.name,
+      code: this.code,
+      message: this.message,
+      operation: this.operation,
+      retryable: this.retryable,
+      timestamp: this.timestamp,
+      context: serializeContextValue(this.context),
+    };
+    if (this.fileName != null) record.fileName = this.fileName;
+    if (this.field != null) record.field = this.field;
+    if (this.line != null) record.line = this.line;
+    if (this.path != null) record.path = this.path;
+    if (this.cause !== undefined) record.cause = serializeContextValue(this.cause);
+    return record;
+  }
+
+  /** Return a new error of the same type with merged diagnostic context. */
+  withContext(extra = {}) {
+    const Ctor = this.constructor;
+    if (Ctor === ConfigError) {
+      return new Ctor(this.code, this.message, extra.field ?? this.field, {
+        ...this.context, ...extra,
+      });
+    }
+    if (Ctor === CorpusError) {
+      return new Ctor(this.code, this.fileName, this.message.replace(/^[^:]+: /, ''), {
+        ...this.context, ...extra,
+      });
+    }
+    if (Ctor === InputError) {
+      return new Ctor(this.code, this.message, extra.parameter ?? this.parameter, {
+        ...this.context, ...extra,
+      });
+    }
+    if (Ctor === ExternalIoError) {
+      return new Ctor(this.code, this.message, extra.path ?? this.path, this.cause, {
+        ...this.context, ...extra,
+      });
+    }
+    return new Ctor(this.code, this.message, { ...this.context, ...extra });
+  }
 }
 
 /** Configuration validation or config file I/O error. */
