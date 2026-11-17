@@ -38,6 +38,9 @@ export class RevyeError extends Error {
     this.name = new.target.name;
     this.code = safeCode;
     this.context = Object.freeze({ ...context });
+    this.operation = context.operation ?? null;
+    this.retryable = Boolean(context.retryable);
+    this.timestamp = context.timestamp ?? new Date().toISOString();
     if (context.cause !== undefined) {
       this.cause = context.cause;
     }
