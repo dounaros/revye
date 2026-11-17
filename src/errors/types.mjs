@@ -49,6 +49,7 @@ export class RevyeError extends Error {
   /** Return a single-line diagnostic string suitable for logs and CLI stderr. */
   toDiagnostic() {
     const parts = [`[${this.code}] ${this.message}`];
+    if (this.operation) parts.push(`operation=${this.operation}`);
     if (this.fileName) parts.push(`file=${this.fileName}`);
     if (this.field) parts.push(`field=${this.field}`);
     if (this.line != null) parts.push(`line=${this.line}`);
