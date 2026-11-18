@@ -55,3 +55,30 @@ export function assertNotAborted(signal, operation = 'operation') {
     );
   }
 }
+
+function wait(delayMs, signal) {
+  if (delayMs <= 0) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(toRevyeError(new Error('aborted while waiting'), ERROR_CODES.OPERATION_ABORTED, { retryable: false }));
+      return;
+    }
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort);
+      resolve();
+    }, delayMs);
+    function onAbort() {
+      clearTimeout(timer);
+      reject(toRevyeError(new Error('aborted while waiting'), ERROR_CODES.OPERATION_ABORTED, { retryable: false }));
+    }
+    signal?.addEventListener('abort', onAbort, { once: true });
+  });
+}
+
+/**
+ * Execute an async function with a bounded retry budget.
+ * @param {(attempt: number, context: { signal?: AbortSignal }) => Promise<unknown>} fn
+ * @param {{ policy?: object, operation?: string, signal?: AbortSignal,
+ *   retryable?: (error: Error) => boolean, logger?: object,
+ *   onRetry?: (event: object) => void }} [options]
+ */
