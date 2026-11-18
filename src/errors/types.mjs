@@ -170,5 +170,12 @@ export function toRevyeError(error, code = ERROR_CODES.ERROR, context = {}) {
     return Object.keys(context).length > 0 ? error.withContext(context) : error;
   }
   const message = error instanceof Error ? error.message : String(error);
-  return new RevyeError(code, message, { ...context, cause: error });
+  const resolvedCode = error && typeof error.code === 'string' && isKnownErrorCode(error.code)
+    ? error.code
+    : code;
+  return new RevyeError(resolvedCode, message, {
+    ...context,
+    cause: error,
+    retryable: context.retryable ?? isRetryableCode(resolvedCode),
+  });
 }
