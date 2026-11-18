@@ -1,4 +1,13 @@
-/** Small I/O helpers so CLI and domain layers never depend on process globals. */
+/**
+ * Small I/O helpers so CLI and domain layers never depend on process globals.
+ * Includes atomic write-with-cleanup and bounded filesystem retries.
+ */
+import { promises as fs } from 'node:fs';
+import path from 'node:path';
+import { DEFAULT_ENCODING } from '../config/defaults.mjs';
+import { ERROR_CODES, ExternalIoError, toRevyeError } from '../errors/index.mjs';
+import { retryAsync } from '../core/retry.mjs';
+import { resolveLogger } from '../logging/index.mjs';
 
 export const defaultIo = Object.freeze({ stdout: process.stdout, stderr: process.stderr });
 
