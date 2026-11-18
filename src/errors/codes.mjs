@@ -46,6 +46,7 @@ export const ERROR_CODE_CATALOG = Object.freeze({
   FILE_READ_FAILED: { category: ERROR_CATEGORIES.IO, description: 'Corpus file could not be read' },
   FILE_WRITE_FAILED: { category: ERROR_CATEGORIES.IO, description: 'Output file could not be written' },
   DIRECTORY_CREATE_FAILED: { category: ERROR_CATEGORIES.IO, description: 'Output directory could not be created' },
+  ATOMIC_WRITE_FAILED: { category: ERROR_CATEGORIES.IO, description: 'Atomic file replacement could not be completed' },
 
   // Parsing errors
   EMPTY_DOCUMENT: { category: ERROR_CATEGORIES.PARSE, description: 'Corpus document has no content' },
