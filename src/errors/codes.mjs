@@ -25,6 +25,11 @@ export const ERROR_CODE_CATALOG = Object.freeze({
   INVALID_TYPE: { category: ERROR_CATEGORIES.INPUT, description: 'Value has an unsupported type' },
   EMPTY_COLLECTION: { category: ERROR_CATEGORIES.INPUT, description: 'Collection must not be empty' },
   INVALID_STATE: { category: ERROR_CATEGORIES.STATE, description: 'Operation is invalid for the current state' },
+  STALE_STATE: { category: ERROR_CATEGORIES.STATE, description: 'Persisted state no longer matches the expected version' },
+  LOCK_CONFLICT: { category: ERROR_CATEGORIES.STATE, description: 'Concurrent operation holds the resource lock' },
+  RETRY_EXHAUSTED: { category: ERROR_CATEGORIES.STATE, description: 'Bounded retry budget was exhausted' },
+  OPERATION_ABORTED: { category: ERROR_CATEGORIES.STATE, description: 'Operation was cancelled before completion' },
+  ROLLBACK_FAILED: { category: ERROR_CATEGORIES.STATE, description: 'Compensating rollback could not restore prior state' },
 
   // Configuration errors
   CONFIG_FORMAT: { category: ERROR_CATEGORIES.CONFIG, description: 'Configuration is not an object' },
