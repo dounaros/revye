@@ -147,6 +147,23 @@ export function errorCode(error) {
   return ERROR_CODES.ERROR;
 }
 
+/** Error codes that represent transient conditions eligible for bounded retry. */
+export const RETRYABLE_CODES = Object.freeze([
+  'FILE_READ_FAILED',
+  'FILE_WRITE_FAILED',
+  'DIRECTORY_READ_FAILED',
+  'DIRECTORY_CREATE_FAILED',
+  'ATOMIC_WRITE_FAILED',
+  'CONFIG_READ_FAILED',
+  'LOCK_CONFLICT',
+  'RETRY_EXHAUSTED',
+]);
+
+/** Return true when a code represents a transient failure. */
+export function isRetryableCode(code) {
+  return RETRYABLE_CODES.includes(code);
+}
+
 /** Create a typed error from an arbitrary caught value with a default code. */
 export function toRevyeError(error, code = ERROR_CODES.ERROR, context = {}) {
   if (error instanceof RevyeError) return error;
