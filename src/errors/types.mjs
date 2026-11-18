@@ -166,7 +166,9 @@ export function isRetryableCode(code) {
 
 /** Create a typed error from an arbitrary caught value with a default code. */
 export function toRevyeError(error, code = ERROR_CODES.ERROR, context = {}) {
-  if (error instanceof RevyeError) return error;
+  if (error instanceof RevyeError) {
+    return Object.keys(context).length > 0 ? error.withContext(context) : error;
+  }
   const message = error instanceof Error ? error.message : String(error);
   return new RevyeError(code, message, { ...context, cause: error });
 }
