@@ -68,3 +68,35 @@ export function sanitizeLogValue(value, seen = new WeakSet(), depth = 0) {
   }
   return String(value);
 }
+
+/** Create a process-wide default JSON-line sink bound to stderr. */
+export function createStderrSink(stream = process.stderr) {
+  return {
+    write(record) {
+      try {
+        stream.write(`${JSON.stringify(record)}\n`);
+      } catch {
+        // Logging must never mask the original failure.
+      }
+      return true;
+    },
+  };
+}
+
+/** Create an in-memory sink, useful for tests and diagnostic capture. */
+export function createMemorySink() {
+  const records = [];
+  return {
+    records,
+    write(record) {
+      records.push(record);
+      return true;
+    },
+  };
+}
+
+/**
+ * Create a structured logger.
+ * @param {{ level?: string, sink?: { write: (record: object) => unknown },
+ *   correlationId?: string, operation?: string, baseContext?: object }} [options]
+ */
