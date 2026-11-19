@@ -30,3 +30,41 @@ export const REDACTED_KEYS = Object.freeze([
 
 const REDACTED_VALUE = '[REDACTED]';
 
+export function normalizeLogLevel(level) {
+  if (typeof level !== 'string' || !Object.hasOwn(LOG_LEVELS, level.toLowerCase())) {
+    return DEFAULT_LOG_LEVEL;
+  }
+  return level.toLowerCase();
+}
+
+/** Convert arbitrary values into compact, JSON-safe, redacted log fields. */
+export function sanitizeLogValue(value, seen = new WeakSet(), depth = 0) {
+  if (value === null || value === undefined) return null;
+  if (typeof value === 'string') return value.slice(0, 2000);
+  if (typeof value === 'boolean') return value;
+  if (typeof value === 'number') return Number.isFinite(value) ? value : String(value);
+  if (typeof value === 'bigint') return String(value);
+  if (value instanceof Error) {
+    const err = toRevyeError(value);
+    return { name: err.name, code: err.code, message: err.message, retryable: err.retryable };
+  }
+  if (depth >= 4 || seen.has(value)) return '[truncated]';
+  seen.add(value);
+  if (Array.isArray(value)) {
+    return value.slice(0, 25).map((item) => sanitizeLogValue(item, seen, depth + 1));
+  }
+  if (value instanceof Map) {
+    return sanitizeLogValue(Object.fromEntries(value), seen, depth + 1);
+  }
+  if (typeof value === 'object') {
+    const out = {};
+    for (const [key, entry] of Object.entries(value).slice(0, 40)) {
+      const normalized = key.toLowerCase().replace(/[^a-z0-9]/g, '');
+      out[key] = REDACTED_KEYS.includes(normalized)
+        ? REDACTED_VALUE
+        : sanitizeLogValue(entry, seen, depth + 1);
+    }
+    return out;
+  }
+  return String(value);
+}
