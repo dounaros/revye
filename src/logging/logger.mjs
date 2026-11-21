@@ -100,3 +100,65 @@ export function createMemorySink() {
  * @param {{ level?: string, sink?: { write: (record: object) => unknown },
  *   correlationId?: string, operation?: string, baseContext?: object }} [options]
  */
+export function createLogger(options = {}) {
+  const sink = options.sink ?? createStderrSink();
+  const level = normalizeLogLevel(options.level ?? DEFAULT_LOG_LEVEL);
+  const correlationId = options.correlationId ?? randomUUID();
+  const operation = options.operation ?? null;
+  const baseContext = sanitizeLogValue(options.baseContext ?? {}) ?? {};
+
+  function emit(logLevel, message, context = {}, error = undefined) {
+    if (LOG_LEVELS[logLevel] < LOG_LEVELS[level]) return null;
+    const record = {
+      timestamp: new Date().toISOString(),
+      level: logLevel,
+      message: String(message),
+      correlationId,
+      ...(operation ? { operation } : {}),
+      ...baseContext,
+    };
+    const safeContext = sanitizeLogValue(context);
+    if (safeContext && typeof safeContext === 'object' && !Array.isArray(safeContext)) {
+      Object.assign(record, safeContext);
+    } else if (safeContext !== null) {
+      record.context = safeContext;
+    }
+    if (error !== undefined) {
+      const err = toRevyeError(error);
+      record.error = { code: errorCode(err), message: err.message, retryable: err.retryable };
+      if (err.stack) record.error.stack = err.stack.split('\n').slice(0, 6).join('\n');
+    }
+    try {
+      sink.write(record);
+    } catch {
+      // Never allow a logging failure to break the caller's workflow.
+    }
+    return record;
+  }
+
+  return {
+    level,
+    correlationId,
+    operation,
+    debug: (message, context) => emit('debug', message, context),
+    info: (message, context) => emit('info', message, context),
+    warn: (message, context, error) => emit('warn', message, context, error),
+    error: (message, context, error) => emit('error', message, context, error),
+    logError(error, context = {}) {
+      const err = toRevyeError(error);
+      return emit('error', err.message, {
+        ...err.toJSON(),
+        ...context,
+      }, err);
+    },
+    child(fields = {}) {
+      return createLogger({
+        level,
+        sink,
+        correlationId: fields.correlationId ?? correlationId,
+        operation: fields.operation ?? operation,
+        baseContext: { ...baseContext, ...sanitizeLogValue(fields.context ?? {}) },
+      });
+    },
+  };
+}
