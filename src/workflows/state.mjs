@@ -35,3 +35,26 @@ export function assertValidState(state) {
   }
   return state;
 }
+
+/** Create a canonical initial checkpoint for a workflow run. */
+export function createRunState(runId, options = {}) {
+  if (typeof runId !== 'string' || runId.trim() === '') {
+    throw new InputError(ERROR_CODES.MISSING_ARGUMENT, 'runId must be a non-empty string', 'runId');
+  }
+  return assertValidState({
+    schemaVersion: STATE_VERSION,
+    runId,
+    operation: options.operation ?? 'workflow',
+    status: 'pending',
+    version: 1,
+    attempt: 0,
+    completedSteps: [],
+    idempotencyKeys: [],
+    artifacts: [],
+    errors: [],
+    createdAt: options.createdAt ?? new Date().toISOString(),
+    updatedAt: options.updatedAt ?? new Date().toISOString(),
+  });
+}
+
+/** Create a checkpoint store rooted at `directory`. */
