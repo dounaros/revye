@@ -162,3 +162,9 @@ export function createLogger(options = {}) {
     },
   };
 }
+
+/** Resolve a logger from an explicit logger, or fall back to a fresh one. */
+export function resolveLogger(loggerOrOptions) {
+  if (loggerOrOptions && typeof loggerOrOptions.info === 'function') return loggerOrOptions;
+  return createLogger(loggerOrOptions ?? {});
+}
