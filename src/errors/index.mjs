@@ -8,4 +8,6 @@ export {
   ExternalIoError,
   errorCode,
   toRevyeError,
+  RETRYABLE_CODES,
+  isRetryableCode,
 } from './types.mjs';
