@@ -11,3 +11,33 @@ export const FIXTURE_COLUMN = 'AI Builders Digest';
 export const FIXTURE_TOPIC = '示例主题';
 export const FIXTURE_URL = 'https://github.com/org/repo/blob/main/doc-0.md';
 export const FIXTURE_FILE = 'aflou-43451.md';
+
+/** Build a minimal valid corpus document string. */
+export function makeCorpusDocument({
+  title = FIXTURE_TITLE,
+  updateTime = FIXTURE_UPDATE_TIME,
+  column = FIXTURE_COLUMN,
+  topic = FIXTURE_TOPIC,
+  records = 1,
+  crlf = true,
+  includeAbstract = true,
+  includeBody = true,
+  includeEof = true,
+  url = FIXTURE_URL,
+} = {}) {
+  const lines = [
+    title,
+    '',
+    `${UPDATE_TIME_PREFIX}${updateTime}`,
+    '',
+    `栏目：${column}　主题：${topic}`,
+    '',
+  ];
+  if (includeAbstract) lines.push(SECTION_LABELS.abstract, '摘要内容。', '');
+  if (includeBody) lines.push(SECTION_LABELS.body, '正文内容。', '');
+  if (includeEof) lines.push(EOF_MARKER);
+  for (let i = 0; i < records; i += 1) {
+    lines.push('', `简报标题 ${i + 1}`, `${SOURCE_PREFIX}${i === 0 ? url : `${url.replace(/doc-0\.md$/, `doc-${i}.md`)}`}`);
+  }
+  return lines.join(crlf ? '\r\n' : '\n') + (crlf ? '\r\n' : '\n');
+}
