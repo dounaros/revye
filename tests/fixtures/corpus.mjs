@@ -57,3 +57,12 @@ export function makeCorpusDocumentObject(overrides = {}) {
     ...overrides,
   };
 }
+
+/** Parsing failure fixtures paired with their expected canonical error code. */
+export const PARSE_ERROR_FIXTURES = Object.freeze({
+  EMPTY_DOCUMENT: '',
+  MISSING_SECTIONS: '标题\r\n\r\n正文\r\n内容\r\n',
+  ORPHAN_SOURCE: makeCorpusDocument({ records: 1 }).replace(/\r\n简报标题 1\r\n/, '\r\n'),
+  MALFORMED_RECORD: makeCorpusDocument({ records: 1 }).replace(SOURCE_PREFIX, '无来源标记：'),
+  TRAILING_HEADLINE: `${makeCorpusDocument({ records: 0 }).trimEnd()}\r\n\r\n孤立标题\r\n`,
+});
