@@ -41,3 +41,19 @@ export function makeCorpusDocument({
   }
   return lines.join(crlf ? '\r\n' : '\n') + (crlf ? '\r\n' : '\n');
 }
+
+/** Build a minimal CorpusDocument object without parsing text. */
+export function makeCorpusDocumentObject(overrides = {}) {
+  return {
+    fileName: FIXTURE_FILE,
+    title: FIXTURE_TITLE,
+    updateTime: FIXTURE_UPDATE_TIME,
+    column: FIXTURE_COLUMN,
+    topic: FIXTURE_TOPIC,
+    articleLines: ['正文内容。'],
+    records: [{ headline: '简报标题 1', url: FIXTURE_URL, line: 16 }],
+    crlf: true,
+    lineCount: 16,
+    ...overrides,
+  };
+}
