@@ -21,3 +21,46 @@ import {
   isRetryableCode,
 } from '../../src/errors/index.mjs';
 import { assertErrorCode } from '../harness.mjs';
+
+test('error catalogue codes are UPPER_SNAKE_CASE with category and description', () => {
+  assert.equal(Object.isFrozen(ERROR_CODES), true);
+  assert.equal(Object.isFrozen(ERROR_CODE_CATALOG), true);
+  for (const [code, info] of Object.entries(ERROR_CODE_CATALOG)) {
+    assert.equal(ERROR_CODES[code], code);
+    assert.match(code, /^[A-Z][A-Z0-9_]*$/);
+    assert.ok(Object.values(ERROR_CATEGORIES).includes(info.category));
+    assert.ok(info.description.length > 0);
+    assert.equal(isKnownErrorCode(code), true);
+  }
+  assert.equal(isKnownErrorCode('NOT_A_CODE'), false);
+  assert.equal(isKnownErrorCode(null), false);
+  assert.equal(errorCodeInfo('NOT_A_CODE').category, ERROR_CATEGORIES.INTERNAL);
+  assert.equal(errorCodeInfo(ERROR_CODES.MISSING_ARGUMENT), ERROR_CODE_CATALOG.MISSING_ARGUMENT);
+});
+
+test('typed error hierarchy carries canonical codes, context and timestamps', () => {
+  const base = new RevyeError(ERROR_CODES.INVALID_STATE, 'bad state', { operation: 'run', retryable: true });
+  assert.ok(base instanceof Error);
+  assert.equal(base.name, 'RevyeError');
+  assert.equal(base.code, ERROR_CODES.INVALID_STATE);
+  assert.equal(base.operation, 'run');
+  assert.equal(base.retryable, true);
+  assert.ok(Number.isFinite(Date.parse(base.timestamp)));
+  assert.equal(new RevyeError('UNREGISTERED', 'x').code, ERROR_CODES.ERROR);
+
+  const config = new ConfigError(ERROR_CODES.UNKNOWN_CONFIG_KEY, 'unknown key', 'foo');
+  const corpus = new CorpusError(ERROR_CODES.MALFORMED_RECORD, 'a.md', 'bad pair', { line: 12 });
+  const input = new InputError(ERROR_CODES.INVALID_RANGE, 'out of range', 'maxFiles');
+  const cause = new Error('ENOENT');
+  const io = new ExternalIoError(ERROR_CODES.CONFIG_READ_FAILED, 'cannot read', '/tmp/c.json', cause);
+  assert.ok(config instanceof RevyeError);
+  assert.ok(corpus instanceof RevyeError);
+  assert.ok(input instanceof RevyeError);
+  assert.ok(io instanceof RevyeError);
+  assert.equal(config.field, 'foo');
+  assert.equal(corpus.line, 12);
+  assert.equal(input.parameter, 'maxFiles');
+  assert.equal(io.path, '/tmp/c.json');
+  assert.equal(io.cause, cause);
+  assert.match(io.message, /ENOENT/);
+});
