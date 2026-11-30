@@ -41,3 +41,21 @@ import {
   nonObjectConfig,
   expectedValidConfig,
 } from '../fixtures/configs.mjs';
+
+test('DEFAULT_CONFIG is frozen and matches schema defaults and naming rules', () => {
+  assert.equal(Object.isFrozen(DEFAULT_CONFIG), true);
+  assert.deepEqual(Object.keys(DEFAULT_CONFIG), [...CONFIG_FIELD_NAMES]);
+  for (const [key, field] of Object.entries(CONFIG_SCHEMA)) {
+    assert.equal(field.default, DEFAULT_CONFIG[key], `default mismatch for ${key}`);
+  }
+  assert.equal(DEFAULT_CONFIG.maxFiles, DEFAULT_CORPUS_LIMITS.maxFiles);
+  assert.equal(DEFAULT_CONFIG.maxFileBytes, DEFAULT_CORPUS_LIMITS.maxFileBytes);
+  assert.equal(DEFAULT_CONFIG.maxRecords, DEFAULT_CORPUS_LIMITS.maxRecords);
+  assert.deepEqual([...REQUIRED_CONFIG_FIELDS], ['dir', 'out']);
+  assert.equal(NUMERIC_CONFIG_FIELDS.length, 4);
+  assert.equal(CONFIG_NAMING.configKeys, 'camelCase');
+  assert.equal(CLI_OPTION_MAP['--max-files'], 'maxFiles');
+  assert.equal(schemaField('maxFiles')?.min, 1);
+  assert.equal(schemaField('nope'), null);
+  assert.equal(CONFIG_KEY_ALIASES.output, 'out');
+});
