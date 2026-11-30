@@ -121,3 +121,40 @@ test('resolveConfig rejects empty required string fields', () => {
   assert.equal(err.field, 'dir');
   assertErrorCode(assert, () => parseConfig({ out: '  ' }), ERROR_CODES.MISSING_REQUIRED_CONFIG, ConfigError);
 });
+
+test('loadConfigFile parses a JSON fixture and validates the path argument', async () => {
+  await assertErrorCode(assert, () => loadConfigFile(''), ERROR_CODES.MISSING_CONFIG_PATH, ConfigError);
+  await assertErrorCode(assert, () => loadConfigFile(null), ERROR_CODES.MISSING_CONFIG_PATH, ConfigError);
+  await withTempDir(async (dir) => {
+    const file = await writeFixture(dir, 'revye.config.json', validConfigJson);
+    const config = await loadConfigFile(file);
+    assert.deepEqual(config, expectedValidConfig);
+    await assert.rejects(
+      () => loadConfigFile(path.join(dir, 'missing.json')),
+      (error) => error instanceof ExternalIoError && error.code === ERROR_CODES.CONFIG_READ_FAILED,
+    );
+  });
+});
+
+test('discoverConfig returns defaults when file is absent and loads file when present', async () => {
+  await assertErrorCode(assert, () => discoverConfig(''), ERROR_CODES.MISSING_REQUIRED_CONFIG, ConfigError);
+  await assertErrorCode(assert, () => discoverConfig('.', ''), ERROR_CODES.MISSING_REQUIRED_CONFIG, ConfigError);
+  await withTempDir(async (dir) => {
+    assert.deepEqual(await discoverConfig(dir), { ...DEFAULT_CONFIG, dir });
+    assert.equal(DEFAULT_CONFIG_FILE, 'revye.config.json');
+    await writeFixture(dir, DEFAULT_CONFIG_FILE, '{"maxIssues": 9}');
+    const config = await discoverConfig(dir);
+    assert.equal(config.maxIssues, 9);
+    assert.equal(config.dir, dir);
+  });
+});
+
+test('wrapConfigError preserves typed errors and normalizes arbitrary throws', () => {
+  const original = new ConfigError(ERROR_CODES.UNKNOWN_CONFIG_KEY, 'bad key', 'foo');
+  assert.equal(wrapConfigError(original), original);
+  const wrapped = wrapConfigError(new Error('boom'), ERROR_CODES.CONFIG_FORMAT);
+  assert.ok(wrapped instanceof ConfigError);
+  assert.equal(wrapped.code, ERROR_CODES.CONFIG_FORMAT);
+  assert.equal(wrapped.message, 'boom');
+  assert.ok(wrapped.cause instanceof Error);
+});
