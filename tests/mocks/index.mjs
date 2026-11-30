@@ -20,3 +20,12 @@ export function createCaptureStream() {
     },
   };
 }
+
+/** Create an in-memory CliIo pair with captured stdout/stderr. */
+export function createCaptureIo() {
+  const stdout = createCaptureStream();
+  const stderr = createCaptureStream();
+  return { stdout, stderr, io: { stdout, stderr } };
+}
+
+/** Create a controllable logger that records calls and never writes to stderr. */
