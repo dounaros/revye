@@ -62,3 +62,23 @@ export function createFlakyOperation(error, times = 1, value = 'ok') {
 }
 
 /** Create a fake fs-like object whose methods throw Node-style errors. */
+export function createFailingFs(methods) {
+  const calls = [];
+  const fs = {};
+  for (const [method, error] of Object.entries(methods)) {
+    fs[method] = async (...args) => {
+      calls.push({ method, args });
+      throw error;
+    };
+  }
+  return { fs, calls };
+}
+
+/** Create an AbortController that fires after `after` awaited calls. */
+export function createAbortAfter(controller, after = 1) {
+  let count = 0;
+  return () => {
+    count += 1;
+    if (count >= after) controller.abort();
+  };
+}
