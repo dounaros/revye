@@ -94,3 +94,30 @@ test('parseConfig accepts null/undefined raw as base overrides', () => {
   assert.deepEqual(parseConfig(null, { dir: 'data' }), { ...DEFAULT_CONFIG, dir: 'data' });
   assert.deepEqual(parseConfig(undefined, { maxIssues: 3 }), { ...DEFAULT_CONFIG, maxIssues: 3 });
 });
+
+test('parseConfig reports unknown keys with UNKNOWN_CONFIG_KEY and field context', () => {
+  const err = assertErrorCode(assert, () => parseConfig(unknownKeyConfig), ERROR_CODES.UNKNOWN_CONFIG_KEY, ConfigError);
+  assert.equal(err.field, 'unexpected');
+  assert.match(err.toDiagnostic(), /field=unexpected/);
+});
+
+test('parseConfig reports canonical duplicates including alias collisions', () => {
+  const err = assertErrorCode(assert, () => parseConfigText(duplicateKeyConfig), ERROR_CODES.DUPLICATE_CONFIG_KEY, ConfigError);
+  assert.equal(err.field, 'maxFiles');
+  assertErrorCode(assert, () => parseConfig({ output: 'a.md', out: 'b.md' }), ERROR_CODES.DUPLICATE_CONFIG_KEY, ConfigError);
+});
+
+test('parseConfig enforces string types and numeric positive safe integer bounds', () => {
+  assertErrorCode(assert, () => parseConfig({ maxFiles: badTypeConfig.maxFiles }), ERROR_CODES.INVALID_CONFIG_TYPE, ConfigError);
+  assertErrorCode(assert, () => parseConfig({ dir: 42 }), ERROR_CODES.INVALID_CONFIG_TYPE, ConfigError);
+  assertErrorCode(assert, () => parseConfig(zeroBoundConfig), ERROR_CODES.INVALID_CONFIG_TYPE, ConfigError);
+  assertErrorCode(assert, () => parseConfig(unsafeIntegerConfig), ERROR_CODES.INVALID_CONFIG_TYPE, ConfigError);
+  assertErrorCode(assert, () => parseConfig({ maxIssues: 1.5 }), ERROR_CODES.INVALID_CONFIG_TYPE, ConfigError);
+  assertErrorCode(assert, () => parseConfig({ maxRecords: Infinity }), ERROR_CODES.INVALID_CONFIG_TYPE, ConfigError);
+});
+
+test('resolveConfig rejects empty required string fields', () => {
+  const err = assertErrorCode(assert, () => resolveConfig(emptyRequiredConfig), ERROR_CODES.MISSING_REQUIRED_CONFIG, ConfigError);
+  assert.equal(err.field, 'dir');
+  assertErrorCode(assert, () => parseConfig({ out: '  ' }), ERROR_CODES.MISSING_REQUIRED_CONFIG, ConfigError);
+});
