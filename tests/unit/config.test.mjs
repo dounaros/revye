@@ -59,3 +59,38 @@ test('DEFAULT_CONFIG is frozen and matches schema defaults and naming rules', ()
   assert.equal(schemaField('nope'), null);
   assert.equal(CONFIG_KEY_ALIASES.output, 'out');
 });
+
+test('resolveConfig returns a frozen complete config from empty overrides', () => {
+  const config = resolveConfig();
+  assert.equal(Object.isFrozen(config), true);
+  assert.deepEqual(config, DEFAULT_CONFIG);
+});
+
+test('parseConfigText normalizes aliases and trims strings from validConfigJson', () => {
+  const config = parseConfigText(validConfigJson);
+  assert.deepEqual(config, expectedValidConfig);
+  assert.equal(Object.isFrozen(config), true);
+});
+
+test('parseConfigText treats blank text as default configuration', () => {
+  assert.deepEqual(parseConfigText('   \n '), DEFAULT_CONFIG);
+  assert.deepEqual(parseConfigText(minimalConfigJson), DEFAULT_CONFIG);
+});
+
+test('parseConfigText rejects non-string input and malformed JSON with INVALID_CONFIG_JSON', () => {
+  assertErrorCode(assert, () => parseConfigText(null), ERROR_CODES.INVALID_CONFIG_JSON, ConfigError);
+  const err = assertErrorCode(assert, () => parseConfigText(invalidJsonText), ERROR_CODES.INVALID_CONFIG_JSON, ConfigError);
+  assert.ok(err.cause instanceof SyntaxError);
+});
+
+test('parseConfig rejects non-object raw values and non-object overrides', () => {
+  assertErrorCode(assert, () => parseConfigText(nonObjectConfig), ERROR_CODES.CONFIG_FORMAT, ConfigError);
+  assertErrorCode(assert, () => parseConfig([1, 2]), ERROR_CODES.CONFIG_FORMAT, ConfigError);
+  assertErrorCode(assert, () => parseConfig({}, null), ERROR_CODES.CONFIG_FORMAT, ConfigError);
+  assertErrorCode(assert, () => resolveConfig('nope'), ERROR_CODES.CONFIG_FORMAT, ConfigError);
+});
+
+test('parseConfig accepts null/undefined raw as base overrides', () => {
+  assert.deepEqual(parseConfig(null, { dir: 'data' }), { ...DEFAULT_CONFIG, dir: 'data' });
+  assert.deepEqual(parseConfig(undefined, { maxIssues: 3 }), { ...DEFAULT_CONFIG, maxIssues: 3 });
+});
