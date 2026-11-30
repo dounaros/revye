@@ -47,3 +47,18 @@ export function createMockLogger(options = {}) {
     child: () => createMockLogger({ sink }),
   };
 }
+
+/** Create a function that fails `times` times with `error` then resolves `value`. */
+export function createFlakyOperation(error, times = 1, value = 'ok') {
+  let attempts = 0;
+  return {
+    attempts: () => attempts,
+    fn: async () => {
+      attempts += 1;
+      if (attempts <= times) throw error;
+      return value;
+    },
+  };
+}
+
+/** Create a fake fs-like object whose methods throw Node-style errors. */
