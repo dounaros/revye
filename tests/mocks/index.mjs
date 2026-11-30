@@ -29,3 +29,21 @@ export function createCaptureIo() {
 }
 
 /** Create a controllable logger that records calls and never writes to stderr. */
+export function createMockLogger(options = {}) {
+  const calls = [];
+  const sink = options.sink ?? { write: (record) => { calls.push({ method: 'write', record }); return true; } };
+  const record = (method, message, context, error) => {
+    calls.push({ method, message, context, error });
+    return { level: method, message };
+  };
+  return {
+    calls,
+    level: options.level ?? 'debug',
+    debug: (message, context) => record('debug', message, context),
+    info: (message, context) => record('info', message, context),
+    warn: (message, context, error) => record('warn', message, context, error),
+    error: (message, context, error) => record('error', message, context, error),
+    logError: (error, context = {}) => record('error', error?.message ?? String(error), context, error),
+    child: () => createMockLogger({ sink }),
+  };
+}
