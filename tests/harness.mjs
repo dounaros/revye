@@ -29,3 +29,11 @@ export async function assertErrorCode(assert, fn, code, ErrorClass = undefined) 
   if (ErrorClass) assert.ok(thrown instanceof ErrorClass, `expected ${ErrorClass.name}`);
   return thrown;
 }
+
+/** Write a UTF-8 fixture file inside a temporary directory. */
+export async function writeFixture(dir, name, content) {
+  const target = path.join(dir, name);
+  await fs.mkdir(path.dirname(target), { recursive: true });
+  await fs.writeFile(target, content, 'utf8');
+  return target;
+}
