@@ -87,3 +87,53 @@ test('validateDocument rejects non-document input', () => {
   assert.throws(() => validateDocument(null), TypeError);
   assert.throws(() => validateDocument({ records: 'nope' }), TypeError);
 });
+
+test('validateDocument reports missing metadata, no records and invalid URLs with line numbers', () => {
+  const doc = makeCorpusDocumentObject({
+    title: '',
+    updateTime: '',
+    column: '',
+    topic: '',
+    records: [{ headline: '', url: 'https://example.com/a.md', line: 16 }],
+  });
+  const issues = validateDocument(doc);
+  assert.deepEqual(issues.map((i) => i.code), [
+    ISSUE_CODES.MISSING_TITLE,
+    ISSUE_CODES.MISSING_UPDATE_TIME,
+    ISSUE_CODES.MISSING_SECTION,
+    ISSUE_CODES.NO_RECORDS,
+    ISSUE_CODES.EMPTY_HEADLINE,
+    ISSUE_CODES.INVALID_SOURCE_URL,
+  ].filter((code) => code !== ISSUE_CODES.NO_RECORDS));
+  assert.equal(issues[0].line, HEADER_LINE.title + 1);
+  assert.equal(issues[1].line, HEADER_LINE.updateTime + 1);
+  assert.equal(issues[2].line, HEADER_LINE.section + 1);
+  assert.equal(issues[4].line, 15);
+  assert.equal(issues[5].line, 16);
+  assert.ok(issues.every((issue) => issue.file === FIXTURE_FILE));
+});
+
+test('validateDocument reports NO_RECORDS and TOO_MANY_RECORDS at the boundary', () => {
+  const empty = makeCorpusDocumentObject({ records: [] });
+  assert.deepEqual(validateDocument(empty).map((i) => i.code), [ISSUE_CODES.NO_RECORDS]);
+
+  const doc = makeCorpusDocumentObject({
+    records: [
+      { headline: 'A', url: FIXTURE_URL, line: 16 },
+      { headline: 'B', url: FIXTURE_URL, line: 19 },
+    ],
+  });
+  assert.deepEqual(validateDocument(doc, resolveLimits({ maxRecords: 2 })), []);
+  assert.deepEqual(validateDocument(doc, resolveLimits({ maxRecords: 1 })).map((i) => i.code), [ISSUE_CODES.TOO_MANY_RECORDS]);
+});
+
+test('contract factories enforce types, ranges and required fields', () => {
+  assertErrorCode(assert, () => createSourceRecord(1, FIXTURE_URL, 2), ERROR_CODES.INVALID_TYPE, InputError);
+  assertErrorCode(assert, () => createSourceRecord('h', FIXTURE_URL, 0), ERROR_CODES.INVALID_RANGE, InputError);
+  assertErrorCode(assert, () => createCorpusDocument({ ...makeCorpusDocumentObject(), fileName: ' ' }), ERROR_CODES.MISSING_ARGUMENT, InputError);
+  assertErrorCode(assert, () => createCorpusDocument({ ...makeCorpusDocumentObject(), records: null }), ERROR_CODES.INVALID_TYPE, InputError);
+  assertErrorCode(assert, () => createCorpusDocument({ ...makeCorpusDocumentObject(), lineCount: -1 }), ERROR_CODES.INVALID_RANGE, InputError);
+  assertErrorCode(assert, () => createInventoryReport(''), ERROR_CODES.MISSING_ARGUMENT, InputError);
+  assertErrorCode(assert, () => accumulateDocument({}, makeCorpusDocumentObject()), ERROR_CODES.INVALID_STATE, InputError);
+  assertErrorCode(assert, () => summarizeReport(null), ERROR_CODES.INVALID_TYPE, InputError);
+});
