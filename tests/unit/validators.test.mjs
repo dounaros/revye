@@ -62,3 +62,28 @@ test('parseCorpusDocument handles LF files and defaults fileName', () => {
   assert.equal(doc.fileName, '<unnamed>');
   assert.deepEqual(validateDocument(doc), []);
 });
+
+test('parseCorpusDocument maps each malformed input fixture to its canonical code', () => {
+  assert.throws(() => parseCorpusDocument(null), TypeError);
+  for (const [code, content] of Object.entries(PARSE_ERROR_FIXTURES)) {
+    const err = assertErrorCode(assert, () => parseCorpusDocument(content, FIXTURE_FILE), code);
+    assert.equal(err.fileName, FIXTURE_FILE);
+    assert.ok(err.toDiagnostic().includes(FIXTURE_FILE));
+  }
+});
+
+test('resolveLimits merges defaults and rejects invalid numeric bounds', () => {
+  assert.deepEqual(resolveLimits(), DEFAULT_CORPUS_LIMITS);
+  assert.deepEqual(resolveLimits({ maxRecords: 5 }), { ...DEFAULT_CORPUS_LIMITS, maxRecords: 5 });
+  assert.throws(() => resolveLimits(null), TypeError);
+  assert.throws(() => resolveLimits([]), TypeError);
+  assert.throws(() => resolveLimits({ maxFiles: 0 }), RangeError);
+  assert.throws(() => resolveLimits({ maxRecords: 1.2 }), RangeError);
+  assert.throws(() => resolveLimits({ maxFileBytes: -1 }), RangeError);
+  assert.throws(() => resolveLimits({ maxIssues: Number.MAX_SAFE_INTEGER + 1 }), RangeError);
+});
+
+test('validateDocument rejects non-document input', () => {
+  assert.throws(() => validateDocument(null), TypeError);
+  assert.throws(() => validateDocument({ records: 'nope' }), TypeError);
+});
