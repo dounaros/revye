@@ -148,3 +148,55 @@ test('resolveRetryPolicy and backoffDelay enforce bounds with deterministic jitt
   assert.equal(backoffDelay(2, policy), 20);
   assert.equal(backoffDelay(3, policy), 25);
 });
+
+test('retryAsync retries transient codes, emits events and exhausts the budget', async () => {
+  const flaky = createFlakyOperation(
+    new RevyeError(ERROR_CODES.FILE_READ_FAILED, 'temporary', { retryable: true }),
+    2,
+    'recovered',
+  );
+  const events = [];
+  const value = await retryAsync(flaky.fn, {
+    policy: { maxAttempts: 3, baseDelayMs: 0, jitter: 0 },
+    operation: 'readFixture',
+    logger: createMockLogger(),
+    onRetry: (event) => events.push(event),
+  });
+  assert.equal(value, 'recovered');
+  assert.equal(flaky.attempts(), 3);
+  assert.equal(events.length, 2);
+  assert.deepEqual(events.map((e) => e.nextAttempt), [2, 3]);
+  assert.ok(events.every((e) => e.code === ERROR_CODES.FILE_READ_FAILED));
+
+  const permanent = createFlakyOperation(new RevyeError(ERROR_CODES.INVALID_CONFIG_TYPE, 'bad'), 5);
+  const err = await assert.rejects(
+    () => retryAsync(permanent.fn, { policy: { maxAttempts: 3, baseDelayMs: 0 } }),
+    (e) => e instanceof RevyeError && e.code === ERROR_CODES.INVALID_CONFIG_TYPE,
+  );
+  assert.equal(permanent.attempts(), 1);
+  assert.equal(err.attempts, 1);
+
+  const exhausted = createFlakyOperation(new RevyeError(ERROR_CODES.FILE_WRITE_FAILED, 'disk'), 5);
+  const final = await assert.rejects(
+    () => retryAsync(exhausted.fn, { policy: { maxAttempts: 2, baseDelayMs: 0 }, operation: 'write' }),
+    (e) => e instanceof RevyeError && e.code === ERROR_CODES.RETRY_EXHAUSTED,
+  );
+  assert.equal(exhausted.attempts(), 2);
+  assert.equal(final.operation, 'write');
+  assert.throws(() => retryAsync('not-a-function'), TypeError);
+});
+
+test('assertNotAborted and retryAsync honor AbortSignal', async () => {
+  const controller = new AbortController();
+  controller.abort();
+  assertErrorCode(
+    assert,
+    () => assertNotAborted(controller.signal, 'load'),
+    ERROR_CODES.OPERATION_ABORTED,
+    RevyeError,
+  );
+  await assert.rejects(
+    () => retryAsync(async () => 'never', { signal: controller.signal }),
+    (e) => e.code === ERROR_CODES.OPERATION_ABORTED,
+  );
+});
