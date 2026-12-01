@@ -123,3 +123,29 @@ test('errorCode extracts canonical codes from typed errors and plain objects', (
   assert.equal(errorCode('string'), ERROR_CODES.ERROR);
   assert.equal(errorCode(null), ERROR_CODES.ERROR);
 });
+
+test('toRevyeError wraps unknown throws and preserves typed errors', () => {
+  const typed = new InputError(ERROR_CODES.MISSING_ARGUMENT, 'missing', 'dir');
+  assert.equal(toRevyeError(typed), typed);
+  const withContext = toRevyeError(typed, ERROR_CODES.ERROR, { operation: 'parse' });
+  assert.equal(withContext.operation, 'parse');
+  assert.equal(withContext.code, ERROR_CODES.MISSING_ARGUMENT);
+
+  const wrapped = toRevyeError(new Error('slow disk'), ERROR_CODES.FILE_READ_FAILED);
+  assert.equal(wrapped.code, ERROR_CODES.FILE_READ_FAILED);
+  assert.equal(wrapped.retryable, true);
+  assert.equal(toRevyeError('boom', ERROR_CODES.INVALID_ARGUMENT).message, 'boom');
+  const custom = toRevyeError({ code: ERROR_CODES.STALE_STATE, message: 'old version' });
+  assert.equal(custom.code, ERROR_CODES.STALE_STATE);
+});
+
+test('RETRYABLE_CODES classify only transient I/O and state contention codes', () => {
+  assert.equal(RETRYABLE_CODES.includes(ERROR_CODES.FILE_READ_FAILED), true);
+  assert.equal(RETRYABLE_CODES.includes(ERROR_CODES.ATOMIC_WRITE_FAILED), true);
+  assert.equal(RETRYABLE_CODES.includes(ERROR_CODES.LOCK_CONFLICT), true);
+  assert.equal(RETRYABLE_CODES.includes(ERROR_CODES.CONFIG_READ_FAILED), true);
+  assert.equal(isRetryableCode(ERROR_CODES.INVALID_CONFIG_TYPE), false);
+  assert.equal(isRetryableCode(ERROR_CODES.MISSING_SECTIONS), false);
+  assert.equal(isRetryableCode('UNKNOWN'), false);
+  assertErrorCode(assert, () => toRevyeError(null), ERROR_CODES.ERROR, RevyeError);
+});
