@@ -64,3 +64,28 @@ test('typed error hierarchy carries canonical codes, context and timestamps', ()
   assert.equal(io.cause, cause);
   assert.match(io.message, /ENOENT/);
 });
+
+test('toDiagnostic and toJSON expose stable fields and JSON-safe context', () => {
+  const circular = { name: 'loop' };
+  circular.self = circular;
+  const err = new CorpusError(ERROR_CODES.FILE_TOO_LARGE, 'a.md', 'too large', {
+    operation: 'scan',
+    line: 4,
+    context: { circular, missing: undefined, list: [1, 2] },
+    cause: new Error('disk'),
+  });
+  const diagnostic = err.toDiagnostic();
+  assert.match(diagnostic, /^\[FILE_TOO_LARGE\] a.md: too large/);
+  assert.match(diagnostic, /operation=scan/);
+  assert.match(diagnostic, /file=a.md/);
+  assert.match(diagnostic, /line=4/);
+
+  const json = err.toJSON();
+  assert.equal(json.name, 'CorpusError');
+  assert.equal(json.code, ERROR_CODES.FILE_TOO_LARGE);
+  assert.equal(json.fileName, 'a.md');
+  assert.equal(json.line, 4);
+  assert.equal(json.context.circular.self, '[truncated]');
+  assert.equal(json.cause.code, ERROR_CODES.ERROR);
+  assert.doesNotThrow(() => JSON.stringify(json));
+});
