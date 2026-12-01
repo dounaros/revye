@@ -93,3 +93,58 @@ test('atomicWriteFile writes UTF-8 content and supports overwrite', async () => 
     assert.notEqual(second.tempPath, first.tempPath);
   });
 });
+
+test('atomicWriteFile validates inputs and cleans up temp files on failure', async () => {
+  await assertErrorCode(
+    assert,
+    () => atomicWriteFile(' ', 'x'),
+    ERROR_CODES.FILE_WRITE_FAILED,
+    ExternalIoError,
+  );
+  assert.throws(() => atomicWriteFile('out.md', 123), TypeError);
+  await withTempDir(async (dir) => {
+    // A directory at the target path makes rename fail with EISDIR/EPERM.
+    const blocked = path.join(dir, 'blocked.md');
+    await fs.mkdir(blocked);
+    const logger = createMockLogger();
+    await assert.rejects(
+      () => atomicWriteFile(blocked, 'content', { logger, retryPolicy: { maxAttempts: 1 } }),
+      (error) => error instanceof RevyeError && error.code === ERROR_CODES.ATOMIC_WRITE_FAILED,
+    );
+    const temps = (await fs.readdir(dir)).filter((name) => name.endsWith('.tmp'));
+    assert.deepEqual(temps, []);
+    assert.ok(logger.calls.some((c) => c.method === 'logError'));
+  });
+});
+
+test('cleanupPath and runCleanup capture failures without masking the primary error', async () => {
+  assert.equal(await cleanupPath(''), false);
+  await withTempDir(async (dir) => {
+    const file = path.join(dir, 'tmp.txt');
+    await fs.writeFile(file, 'x', 'utf8');
+    assert.equal(await cleanupPath(file), true);
+    assert.equal(await cleanupPath(file), true);
+  });
+  const logger = createMockLogger();
+  assert.deepEqual(await runCleanup(undefined, logger), { ok: true, skipped: true });
+  const failed = await runCleanup(() => { throw new Error('cleanup boom'); }, logger, { stage: 'test' });
+  assert.equal(failed.ok, false);
+  assert.equal(failed.error.message, 'cleanup boom');
+  assert.ok(logger.calls.some((c) => c.method === 'warn'));
+});
+
+test('resolveRetryPolicy and backoffDelay enforce bounds with deterministic jitter=0', () => {
+  assert.deepEqual(resolveRetryPolicy(), DEFAULT_RETRY_POLICY);
+  assert.equal(Object.isFrozen(resolveRetryPolicy({ maxAttempts: 2 })), true);
+  assert.throws(() => resolveRetryPolicy(null), TypeError);
+  assert.throws(() => resolveRetryPolicy({ maxAttempts: 0 }), RangeError);
+  assert.throws(() => resolveRetryPolicy({ maxAttempts: 11 }), RangeError);
+  assert.throws(() => resolveRetryPolicy({ baseDelayMs: -1 }), RangeError);
+  assert.throws(() => resolveRetryPolicy({ maxDelayMs: 1, baseDelayMs: 10 }), RangeError);
+  assert.throws(() => resolveRetryPolicy({ factor: 0.5 }), RangeError);
+  assert.throws(() => resolveRetryPolicy({ jitter: 2 }), RangeError);
+  const policy = resolveRetryPolicy({ baseDelayMs: 10, factor: 2, maxDelayMs: 25, jitter: 0 });
+  assert.equal(backoffDelay(1, policy), 10);
+  assert.equal(backoffDelay(2, policy), 20);
+  assert.equal(backoffDelay(3, policy), 25);
+});
