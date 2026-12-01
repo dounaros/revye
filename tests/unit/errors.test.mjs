@@ -89,3 +89,37 @@ test('toDiagnostic and toJSON expose stable fields and JSON-safe context', () =>
   assert.equal(json.cause.code, ERROR_CODES.ERROR);
   assert.doesNotThrow(() => JSON.stringify(json));
 });
+
+test('withContext preserves subclass and merges diagnostic context', () => {
+  const config = new ConfigError(ERROR_CODES.INVALID_CONFIG_TYPE, '"maxFiles" must be an integer', 'maxFiles');
+  const mergedConfig = config.withContext({ operation: 'parseConfig' });
+  assert.ok(mergedConfig instanceof ConfigError);
+  assert.equal(mergedConfig.field, 'maxFiles');
+  assert.equal(mergedConfig.operation, 'parseConfig');
+
+  const corpus = new CorpusError(ERROR_CODES.MALFORMED_RECORD, 'a.md', 'a.md: bad pair');
+  const mergedCorpus = corpus.withContext({ line: 9, operation: 'parse' });
+  assert.ok(mergedCorpus instanceof CorpusError);
+  assert.equal(mergedCorpus.line, 9);
+  assert.equal(mergedCorpus.message, 'a.md: bad pair');
+
+  const input = new InputError(ERROR_CODES.INVALID_RANGE, 'bad', 'maxFiles').withContext({ value: 0 });
+  assert.ok(input instanceof InputError);
+  assert.equal(input.parameter, 'maxFiles');
+  assert.equal(input.context.value, 0);
+
+  const io = new ExternalIoError(ERROR_CODES.FILE_WRITE_FAILED, 'write failed', '/tmp/a', new Error('EACCES'))
+    .withContext({ operation: 'atomicWriteFile' });
+  assert.ok(io instanceof ExternalIoError);
+  assert.equal(io.path, '/tmp/a');
+  assert.equal(io.operation, 'atomicWriteFile');
+});
+
+test('errorCode extracts canonical codes from typed errors and plain objects', () => {
+  assert.equal(errorCode(new ConfigError(ERROR_CODES.CONFIG_FORMAT, 'bad')), ERROR_CODES.CONFIG_FORMAT);
+  assert.equal(errorCode({ code: ERROR_CODES.LOCK_CONFLICT }), ERROR_CODES.LOCK_CONFLICT);
+  assert.equal(errorCode({ code: 'CUSTOM_UNKNOWN' }), ERROR_CODES.ERROR);
+  assert.equal(errorCode(new Error('plain')), ERROR_CODES.ERROR);
+  assert.equal(errorCode('string'), ERROR_CODES.ERROR);
+  assert.equal(errorCode(null), ERROR_CODES.ERROR);
+});
