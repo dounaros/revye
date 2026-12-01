@@ -200,3 +200,64 @@ test('assertNotAborted and retryAsync honor AbortSignal', async () => {
     (e) => e.code === ERROR_CODES.OPERATION_ABORTED,
   );
 });
+
+test('normalizeLogLevel and sanitizeLogValue redact secrets and bound recursion', () => {
+  assert.equal(normalizeLogLevel('WARN'), 'warn');
+  assert.equal(normalizeLogLevel('verbose'), DEFAULT_LOG_LEVEL);
+  assert.equal(normalizeLogLevel(null), DEFAULT_LOG_LEVEL);
+  assert.deepEqual(Object.keys(LOG_LEVELS), ['debug', 'info', 'warn', 'error']);
+  assert.ok(REDACTED_KEYS.includes('authorization'));
+
+  const circular = { token: 'secret-value', nested: { api_key: 'abc' } };
+  circular.self = circular;
+  const safe = sanitizeLogValue(circular);
+  assert.equal(safe.token, '[REDACTED]');
+  assert.equal(safe.nested.api_key, '[REDACTED]');
+  assert.equal(safe.self, '[truncated]');
+  assert.equal(sanitizeLogValue('x'.repeat(3000)).length, 2000);
+  assert.equal(sanitizeLogValue(Number.NaN), 'NaN');
+  assert.equal(sanitizeLogValue(10n), '10');
+});
+
+test('createLogger filters by level, attaches context and propagates correlationId to children', () => {
+  const sink = createMemorySink();
+  const logger = createLogger({
+    level: 'warn',
+    sink,
+    correlationId: 'corr-1',
+    operation: 'sync',
+    baseContext: { component: 'unit' },
+  });
+  assert.equal(logger.debug('hidden'), null);
+  assert.equal(logger.info('hidden'), null);
+  assert.equal(sink.records.length, 0);
+  logger.warn('visible', { path: 'a.md' }, new RevyeError(ERROR_CODES.FILE_READ_FAILED, 'read failed'));
+  assert.equal(sink.records.length, 1);
+  assert.equal(sink.records[0].level, 'warn');
+  assert.equal(sink.records[0].correlationId, 'corr-1');
+  assert.equal(sink.records[0].component, 'unit');
+  assert.equal(sink.records[0].error.code, ERROR_CODES.FILE_READ_FAILED);
+
+  const child = logger.child({ operation: 'child-op', context: { runId: 'run-1' } });
+  child.error('child failed');
+  assert.equal(sink.records[1].correlationId, 'corr-1');
+  assert.equal(sink.records[1].operation, 'child-op');
+  assert.equal(sink.records[1].runId, 'run-1');
+});
+
+test('state validation enforces runId, version and status invariants', () => {
+  assert.equal(STATE_VERSION, 1);
+  assert.deepEqual([...TERMINAL_STATUSES], ['completed', 'failed', 'rolled_back']);
+  assert.deepEqual([...RUNNING_STATUSES], ['pending', 'running', 'rolling_back']);
+  const state = createRunState('run-1', { operation: 'sync', createdAt: '2026-12-03T00:00:00.000Z' });
+  assert.equal(state.status, 'pending');
+  assert.equal(state.version, 1);
+  assert.equal(state.schemaVersion, STATE_VERSION);
+  assert.equal(assertValidState(state), state);
+
+  assertErrorCode(assert, () => createRunState(''), ERROR_CODES.MISSING_ARGUMENT, InputError);
+  assertErrorCode(assert, () => assertValidState(null), ERROR_CODES.INVALID_STATE, InputError);
+  assertErrorCode(assert, () => assertValidState({ ...state, runId: ' ' }), ERROR_CODES.MISSING_ARGUMENT, InputError);
+  assertErrorCode(assert, () => assertValidState({ ...state, version: 0 }), ERROR_CODES.INVALID_RANGE, InputError);
+  assertErrorCode(assert, () => assertValidState({ ...state, status: '' }), ERROR_CODES.MISSING_ARGUMENT, InputError);
+});
