@@ -137,3 +137,31 @@ test('contract factories enforce types, ranges and required fields', () => {
   assertErrorCode(assert, () => accumulateDocument({}, makeCorpusDocumentObject()), ERROR_CODES.INVALID_STATE, InputError);
   assertErrorCode(assert, () => summarizeReport(null), ERROR_CODES.INVALID_TYPE, InputError);
 });
+
+test('createIssue normalizes invalid line numbers', () => {
+  assert.equal(createIssue('', 42, 'msg', 0).code, ERROR_CODES.ERROR);
+  assert.equal(createIssue('NO_RECORDS', null, 'msg', 0).file, '<unnamed>');
+  assert.equal(createIssue('NO_RECORDS', 'a.md', 'msg', 0).line, null);
+  assert.equal(createIssue('NO_RECORDS', 'a.md', 'msg', 3).line, 3);
+});
+
+test('accumulateDocument and summarizeReport track distinct sets and cap issues', () => {
+  const report = createInventoryReport('/tmp/corpus');
+  report.maxIssues = 2;
+  const doc = makeCorpusDocumentObject();
+  accumulateDocument(report, doc);
+  accumulateDocument(report, makeCorpusDocumentObject({ updateTime: '' }));
+  const summary = summarizeReport(report);
+  assert.equal(summary.recordCount, 2);
+  assert.equal(summary.distinctTitles, 1);
+  assert.equal(summary.distinctUrls, 1);
+  assert.equal(summary.distinctHeadlines, 1);
+  assert.equal(summary.updates['(missing)'], 1);
+  assert.equal(summary.issueCount, 0);
+  report.issues.push(createIssue('NO_RECORDS', FIXTURE_FILE, 'a'), createIssue('NO_RECORDS', FIXTURE_FILE, 'b'));
+  const capped = summarizeReport(report);
+  assert.equal(capped.issueCount, 2);
+  assert.equal(capped.issues.length, 2);
+  report.maxIssues = 1;
+  assert.equal(summarizeReport(report).issues.length, 1);
+});
