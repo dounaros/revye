@@ -14,7 +14,13 @@ export {
 } from '../utils/constants.mjs';
 export * from '../config/index.mjs';
 export { ISSUE_CODES, createIssue } from '../contracts/issues.mjs';
-export { createSourceRecord, createCorpusDocument, createInventoryReport } from '../contracts/index.mjs';
+export {
+  createSourceRecord,
+  createCorpusDocument,
+  createInventoryReport,
+  accumulateDocument,
+  summarizeReport,
+} from '../contracts/index.mjs';
 export { CorpusError, errorCode } from './errors.mjs';
 export { parseCorpusDocument } from './parser.mjs';
 export { resolveLimits, validateDocument } from './validator.mjs';
