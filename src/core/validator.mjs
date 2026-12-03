@@ -11,7 +11,7 @@ export function resolveLimits(limits = {}) {
   const resolved = { ...DEFAULT_CORPUS_LIMITS, ...limits };
   for (const [key, value] of Object.entries(resolved)) {
     if (!Number.isSafeInteger(value) || value < 1) {
-      throw new RangeError(`limits.${key} must be a positive integer`);
+      throw new RangeError(`limits.${key} must be a positive safe integer`);
     }
   }
   return resolved;
