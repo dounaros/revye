@@ -14,7 +14,7 @@ export function resolveLimits(limits = {}) {
       throw new RangeError(`limits.${key} must be a positive safe integer`);
     }
   }
-  return resolved;
+  return Object.freeze(resolved);
 }
 
 export function validateDocument(doc, limits = DEFAULT_CORPUS_LIMITS) {
