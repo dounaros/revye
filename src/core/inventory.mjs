@@ -40,7 +40,13 @@ export async function inventoryCorpus(dir, options = {}) {
 
   for (const name of files) {
     const fullPath = path.join(resolved, name);
-    const raw = await fs.readFile(fullPath, DEFAULT_ENCODING);
+    let raw;
+    try {
+      raw = await fs.readFile(fullPath, DEFAULT_ENCODING);
+    } catch (error) {
+      report.issues.push(createIssue(ISSUE_CODES.FILE_READ_FAILED, name, error.message, null));
+      continue;
+    }
     const bytes = Buffer.byteLength(raw, DEFAULT_ENCODING);
     report.totalBytes += bytes;
     if (bytes > limits.maxFileBytes) {
