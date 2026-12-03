@@ -36,6 +36,7 @@ export async function inventoryCorpus(dir, options = {}) {
 
   const report = createInventoryReport(resolved);
   report.maxIssues = config.maxIssues;
+  report.fileCount = files.length;
 
   for (const name of files) {
     const fullPath = path.join(resolved, name);
