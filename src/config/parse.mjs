@@ -23,7 +23,7 @@ export function parseConfig(raw, base = {}) {
   for (const [key, value] of Object.entries(raw)) {
     const canonical = Object.hasOwn(CONFIG_KEY_ALIASES, key) ? CONFIG_KEY_ALIASES[key] : key;
     if (!schemaField(canonical)) {
-      throw new ConfigError(ERROR_CODES.UNKNOWN_CONFIG_KEY, `unknown configuration key "${key}"`, key);
+      throw new ConfigError(ERROR_CODES.UNKNOWN_CONFIG_KEY, `unknown configuration key "${key}"`, key, { cause: undefined });
     }
     if (Object.hasOwn(values, canonical)) {
       throw new ConfigError(ERROR_CODES.DUPLICATE_CONFIG_KEY, `duplicate configuration key "${canonical}"`, canonical);
