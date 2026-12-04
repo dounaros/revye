@@ -24,5 +24,5 @@ export {
 export { CorpusError, errorCode } from './errors.mjs';
 export { parseCorpusDocument } from './parser.mjs';
 export { resolveLimits, validateDocument } from './validator.mjs';
-export { inventoryCorpus, summarizeReport } from './inventory.mjs';
+export { inventoryCorpus } from './inventory.mjs';
 export { OWNERSHIP_TABLE, renderRepositoryMap } from './ownership.mjs';
