@@ -58,7 +58,12 @@ export function resolveConfig(overrides = {}) {
 /** Parse a JSON configuration string with explicit format and type errors. */
 export function parseConfigText(text, base = {}) {
   if (typeof text !== 'string') {
-    throw new ConfigError(ERROR_CODES.CONFIG_FORMAT, 'configuration text must be a string');
+    throw new ConfigError(
+      ERROR_CODES.INVALID_CONFIG_JSON,
+      'configuration text must be a string',
+      null,
+      { value: text },
+    );
   }
   if (text.trim() === '') {
     return parseConfig({}, base);
