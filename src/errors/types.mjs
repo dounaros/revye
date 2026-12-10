@@ -85,7 +85,7 @@ export class RevyeError extends Error {
       });
     }
     if (Ctor === CorpusError) {
-      return new Ctor(this.code, this.fileName, this.message.replace(/^[^:]+: /, ''), {
+      return new Ctor(this.code, extra.fileName ?? this.fileName, this.message.replace(/^[^:]+: /, ''), {
         ...this.context, ...extra,
       });
     }
